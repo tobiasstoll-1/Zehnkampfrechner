@@ -2064,10 +2064,15 @@
             cursor: pointer;
         }
 
-        .quick-actions-item:hover,
-        .quick-actions-item:focus-visible {
+        .quick-actions-item:not(:disabled):hover,
+        .quick-actions-item:not(:disabled):focus-visible {
             background: rgba(143, 208, 163, 0.14);
             outline: none;
+        }
+
+        .quick-actions-item:disabled {
+            color: #89939c;
+            cursor: default;
         }
 
         .quick-actions-divider {
@@ -6681,6 +6686,7 @@ function createUndoIconButton(profileName) {
                 button.type = 'button';
                 button.className = `quick-actions-item${action.danger ? ' is-danger' : ''}`;
                 button.textContent = action.label;
+                button.disabled = !!action.disabled;
                 button.setAttribute('role', 'menuitem');
                 button.onclick = function(event) {
                     event.stopPropagation();
@@ -10779,6 +10785,7 @@ function createUndoIconButton(profileName) {
             const profileActions = [
                 {
                     label: 'Hochrechnung',
+                    disabled: !normalizeWorldAthleticsLink(profile.worldAthletics),
                     handler: function() { openSingleProfileProjectionWindow(profile.name); }
                 },
                 { label: 'Duplizieren', handler: function() { openProfileDuplicateWindow(profile.name); } }
@@ -10887,7 +10894,13 @@ function createUndoIconButton(profileName) {
                     openComparisonAnalysis(profile.name);
                 }));
             comparisonHeaderActions.appendChild(createProfileActionsMenu([
-                { label: 'Hochrechnung', handler: function() { openComparisonProjectionWindow(profile.name); } },
+                {
+                    label: 'Hochrechnung',
+                    disabled: ![athlete1Profile, athlete2Profile].some(function(sourceProfile) {
+                        return normalizeWorldAthleticsLink(sourceProfile && sourceProfile.worldAthletics);
+                    }),
+                    handler: function() { openComparisonProjectionWindow(profile.name); }
+                },
                 {
                     label: 'Löschen',
                     danger: true,
