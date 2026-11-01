@@ -2123,7 +2123,7 @@
             height: 24px;
             border: 1px solid transparent;
             border-radius: 7px;
-            padding: 0 5px;
+            padding: 0 3px;
             box-sizing: border-box;
             font: 800 10px 'Roboto', sans-serif;
             line-height: 1;
@@ -2164,7 +2164,7 @@
         .comparison-performance .wa-record-hint {
             min-width: 26px;
             height: 20px;
-            padding: 0 4px;
+            padding: 0 3px;
             border-radius: 6px;
         }
 
@@ -2851,6 +2851,23 @@
             text-overflow: ellipsis;
         }
 
+        .total-performance-cluster {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .total-performance-cluster .profile-total-value {
+            max-width: none;
+        }
+
+        .wa-total-record-hint-slot:empty {
+            display: none;
+        }
+
         .single-points-cell {
             display: flex;
             flex: 1 1 0;
@@ -3444,6 +3461,19 @@
         }
 
         @media (max-width: 540px) {
+            .comparison-total-row {
+                grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr);
+                gap: 6px;
+            }
+
+            .comparison-total-block .total-performance-cluster {
+                gap: 6px;
+            }
+
+            .has-total-record-hint .comparison-total-points {
+                font-size: clamp(18px, 5vw, 26px);
+            }
+
             :root {
                 --sticky-title-height: 48px;
             }
@@ -4431,7 +4461,7 @@
         const installHintDismissKey = 'installHintDismissed';
         const WORLD_ATHLETICS_API_BASE = 'https://worldathletics.nimarion.de';
         const WORLD_ATHLETICS_SYNC_INTERVAL_MS = 24 * 60 * 60 * 1000;
-        const WORLD_ATHLETICS_DATA_FORMAT_VERSION = 2;
+        const WORLD_ATHLETICS_DATA_FORMAT_VERSION = 3;
         const WORLD_ATHLETICS_DISCIPLINES = Object.freeze({
             '100': Object.freeze({ index: 0, isTime: true }),
             'LJ': Object.freeze({ index: 1, isTime: false }),
@@ -4510,7 +4540,7 @@
                 return normalizedMap;
             }
 
-            Object.keys(WORLD_ATHLETICS_DISCIPLINES).forEach(function(code) {
+            Object.keys(WORLD_ATHLETICS_DISCIPLINES).concat('DEC').forEach(function(code) {
                 const entry = bestMap[code];
                 if (!entry || typeof entry.value !== 'string' || !entry.value.trim()) {
                     return;
@@ -4575,6 +4605,10 @@
         }
 
         function parseWorldAthleticsMark(code, mark) {
+            if (code === 'DEC') {
+                const value = String(mark == null ? '' : mark).trim();
+                return /^\d+$/.test(value) && Number(value) > 0 ? Number(value) : null;
+            }
             if (!WORLD_ATHLETICS_DISCIPLINES[code] || mark == null) {
                 return null;
             }
@@ -4618,6 +4652,9 @@
 
         function formatWorldAthleticsMark(code, parsedMark) {
             const numericValue = Number(parsedMark);
+            if (code === 'DEC') {
+                return Number.isInteger(numericValue) && numericValue > 0 ? String(numericValue) : '';
+            }
             if (!WORLD_ATHLETICS_DISCIPLINES[code] || !Number.isFinite(numericValue) || numericValue < 0) {
                 return '';
             }
@@ -4653,7 +4690,7 @@
                 }
 
                 const code = String(performance.disciplineCode || '');
-                const discipline = WORLD_ATHLETICS_DISCIPLINES[code];
+                const discipline = code === 'DEC' ? { isTime: false } : WORLD_ATHLETICS_DISCIPLINES[code];
                 const parsedMark = parseWorldAthleticsMark(code, performance.mark);
                 if (!discipline || parsedMark == null) {
                     return;
@@ -4696,7 +4733,7 @@
 
         function mergeWorldAthleticsBestMaps(primaryMap, fallbackMap) {
             const mergedMap = {};
-            WORLD_ATHLETICS_CODE_BY_INDEX.forEach(function(code) {
+            WORLD_ATHLETICS_CODE_BY_INDEX.concat('DEC').forEach(function(code) {
                 const entry = primaryMap[code] || fallbackMap[code];
                 if (entry) {
                     mergedMap[code] = entry;
@@ -5178,6 +5215,9 @@
                     saveProfilesToLocalStorage();
                     hideWorldAthleticsPerformanceSuggestions();
                     refreshVisibleWorldAthleticsIndicator();
+                    if (currentViewKey.startsWith('profile:')) {
+                        updateWorldAthleticsTotalRecordHints(getDisplayedProfile(currentViewKey.slice(8)));
+                    }
                 }
 
                 if (announce) {
@@ -5954,7 +5994,7 @@
 
                     updateSingleProfileCumulative(profileName);
                 }
-
+                updateWorldAthleticsTotalRecordHints(profile);
             }
         }
 
@@ -6554,10 +6594,73 @@ function createUndoIconButton(profileName) {
             if (beats(link.personalBests[code])) {
                 return 'PB';
             }
+            const personalBest = link.personalBests[code];
+            if (personalBest && performance === parsePerformanceValue(personalBest.value, disciplineType)) {
+                return '=PB';
+            }
             if (beats(link.seasonBests[code])) {
                 return 'SB';
             }
             return null;
+        }
+
+        function getWorldAthleticsTotalRecordHint(profile, totalPoints) {
+            const link = normalizeWorldAthleticsLink(profile && profile.worldAthletics);
+            const total = Number(totalPoints);
+            if (!link || !Number.isInteger(total) || total <= 0) {
+                return null;
+            }
+            const personalBest = parseWorldAthleticsMark('DEC', link.personalBests.DEC?.value);
+            const seasonBest = parseWorldAthleticsMark('DEC', link.seasonBests.DEC?.value);
+            if (personalBest !== null && total > personalBest) {
+                return 'PB';
+            }
+            if (personalBest !== null && total === personalBest) {
+                return '=PB';
+            }
+            return seasonBest !== null && total > seasonBest ? 'SB' : null;
+        }
+
+        function createWorldAthleticsRecordHint(hintLabel) {
+            const hint = document.createElement('span');
+            hint.className = `wa-record-hint is-${hintLabel.replace(/^=/, '').toLowerCase()}`;
+            hint.textContent = hintLabel;
+            hint.title = hintLabel === '=PB'
+                ? 'Persönliche Bestleistung eingestellt'
+                : hintLabel === 'PB'
+                    ? 'Neue persönliche Bestleistung'
+                    : 'Neue Saisonbestleistung';
+            return hint;
+        }
+
+        function updateWorldAthleticsTotalRecordHints(profile) {
+            if (!profile) {
+                return;
+            }
+            function update(sourceProfile, totalPoints, totalElement) {
+                const cluster = totalElement && totalElement.closest('.total-performance-cluster');
+                const slot = cluster && cluster.querySelector('.wa-total-record-hint-slot');
+                if (!slot) {
+                    return;
+                }
+                slot.innerHTML = '';
+                const hintLabel = getWorldAthleticsTotalRecordHint(sourceProfile, totalPoints);
+                cluster.classList.toggle('has-total-record-hint', !!hintLabel);
+                if (hintLabel) {
+                    slot.appendChild(createWorldAthleticsRecordHint(hintLabel));
+                }
+            }
+            if (profile.type === 'single') {
+                update(profile, profile.totalPoints, document.getElementById('total'));
+            } else if (profile.type === 'comparison') {
+                getComparisonAthletes(profile.name).forEach(function(athlete, index) {
+                    update(
+                        getWorldAthleticsSourceProfile(profile, index * 10),
+                        profile.totalPoints[athlete],
+                        document.getElementById(`totalPoints_${athlete}`)
+                    );
+                });
+            }
         }
 
         function positionComparisonRecordHint(input, container, hint) {
@@ -6635,12 +6738,7 @@ function createUndoIconButton(profileName) {
             if (!hintLabel) {
                 return;
             }
-            const hint = document.createElement('span');
-            hint.className = `wa-record-hint is-${hintLabel.toLowerCase()}`;
-            hint.textContent = hintLabel;
-            hint.title = hintLabel === 'PB'
-                ? 'Neue persönliche Bestleistung'
-                : 'Neue Saisonbestleistung';
+            const hint = createWorldAthleticsRecordHint(hintLabel);
             slot.appendChild(hint);
             if (container.classList.contains('comparison-performance')) {
                 container.classList.add('has-record-hint');
@@ -7214,12 +7312,12 @@ function createUndoIconButton(profileName) {
 
                 const projectionOptions = document.createElement('div');
                 projectionOptions.className = 'wa-projection-options';
-                if (Object.keys(currentProfileLink.seasonBests).length > 0) {
+                if (WORLD_ATHLETICS_CODE_BY_INDEX.some(function(code) { return currentProfileLink.seasonBests[code]; })) {
                     projectionOptions.appendChild(createProjectionOption('SB', function() {
                         fillEmptyProfileValuesFromWorldAthletics(profile, 'season');
                     }));
                 }
-                if (Object.keys(currentProfileLink.personalBests).length > 0) {
+                if (WORLD_ATHLETICS_CODE_BY_INDEX.some(function(code) { return currentProfileLink.personalBests[code]; })) {
                     projectionOptions.appendChild(createProjectionOption('PB', function() {
                         fillEmptyProfileValuesFromWorldAthletics(profile, 'personal');
                     }));
@@ -8634,7 +8732,7 @@ function createUndoIconButton(profileName) {
 
                     const projectionOptions = document.createElement('div');
                     projectionOptions.className = 'wa-projection-options';
-                    if (Object.keys(link.seasonBests).length > 0) {
+                    if (WORLD_ATHLETICS_CODE_BY_INDEX.some(function(code) { return link.seasonBests[code]; })) {
                         projectionOptions.appendChild(createProjectionOption('SB', function() {
                             fillEmptyComparisonProjectionValues(
                                 comparisonProfile,
@@ -8644,7 +8742,7 @@ function createUndoIconButton(profileName) {
                             );
                         }));
                     }
-                    if (Object.keys(link.personalBests).length > 0) {
+                    if (WORLD_ATHLETICS_CODE_BY_INDEX.some(function(code) { return link.personalBests[code]; })) {
                         projectionOptions.appendChild(createProjectionOption('PB', function() {
                             fillEmptyComparisonProjectionValues(
                                 comparisonProfile,
@@ -10851,9 +10949,13 @@ function createUndoIconButton(profileName) {
             totalLabel.className = 'label profile-total-summary';
             totalLabel.innerHTML = `
                 <span class="profile-total-label">Gesamtpunktzahl</span>
-                <div id="total" class="profile-total-value">${profile.totalPoints} P</div>
+                <div class="total-performance-cluster">
+                    <span class="wa-record-hint-slot wa-total-record-hint-slot" aria-live="polite"></span>
+                    <div id="total" class="profile-total-value">${profile.totalPoints} P</div>
+                </div>
             `;
             contentSurface.appendChild(totalLabel);
+            updateWorldAthleticsTotalRecordHints(profile);
             updateSingleProfileCumulative(profile.name);
             enhanceViewInputs(contentSurface);
             animateViewEntrance(labelsContainer);
@@ -10966,15 +11068,22 @@ function createUndoIconButton(profileName) {
             totalLabel.innerHTML = `
                 <div class="comparison-total-row">
                     <div class="comparison-total-block">
-                        <div id="totalPoints_${athlete1}" class="comparison-total-points">${profile.totalPoints[athlete1]} P</div>
+                        <div class="total-performance-cluster">
+                            <span class="wa-record-hint-slot wa-total-record-hint-slot" aria-live="polite"></span>
+                            <div id="totalPoints_${athlete1}" class="comparison-total-points">${profile.totalPoints[athlete1]} P</div>
+                        </div>
                     </div>
                     <div></div>
                     <div class="comparison-total-block is-right">
-                        <div id="totalPoints_${athlete2}" class="comparison-total-points">${profile.totalPoints[athlete2]} P</div>
+                        <div class="total-performance-cluster">
+                            <span class="wa-record-hint-slot wa-total-record-hint-slot" aria-live="polite"></span>
+                            <div id="totalPoints_${athlete2}" class="comparison-total-points">${profile.totalPoints[athlete2]} P</div>
+                        </div>
                     </div>
                 </div>
             `;
             contentSurface.appendChild(totalLabel);
+            updateWorldAthleticsTotalRecordHints(profile);
             enhanceViewInputs(contentSurface);
             updateComparisonRowStates(profile.name);
             animateViewEntrance(labelsContainer);
