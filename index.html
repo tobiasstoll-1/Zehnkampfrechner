@@ -2566,6 +2566,8 @@
         .forecast-actions button + button { color: #53606c; }
         .forecast-message { font-size: 13px; color: #46596a; }
         .forecast-message:empty { display: none; }
+        .dialog-body .forecast-return { width: 100%; }
+        .dialog-body .forecast-return:disabled { opacity: .6; cursor: wait !important; }
 
         .wa-decathlon-projection-more {
             align-self: stretch;
@@ -4624,14 +4626,50 @@
             opacity: 1;
         }
         #scoreDock .forecast-total {
-            display: block;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 32px;
+            padding: 3px 8px;
+            background: rgba(143, 208, 163, .09);
+            border: 0;
+            border-radius: var(--radius-control);
             font-size: 13px;
             line-height: 1.2;
             white-space: nowrap;
+            cursor: pointer;
         }
-        #scoreDock .forecast-total:empty { display: none; }
-        #scoreDock > div:has(.forecast-total:not(:empty)) { min-height: 48px; }
-        #scoreDock .profile-total-summary .forecast-total { text-align: right; }
+        #scoreDock .forecast-total::after {
+            content: '\00d7';
+            font: 18px/1 'Segoe UI', sans-serif;
+            color: var(--text-main);
+        }
+        #scoreDock .forecast-total:is(:hover, :focus-visible) {
+            background: rgba(143, 208, 163, .19);
+        }
+        #scoreDock > div:has(.forecast-total) { height: auto; padding-block: 4px; }
+        #scoreDock .profile-total-summary:has(.forecast-total) .total-performance-cluster {
+            display: flex;
+            justify-content: flex-end;
+        }
+        #scoreDock .profile-total-summary .forecast-total { margin: 2px 0 0 auto; }
+        #scoreDock .comparison-total-row:has(.forecast-total) {
+            align-items: start;
+            grid-template-columns: minmax(max-content, 1fr) minmax(0, 112px) minmax(max-content, 1fr);
+        }
+        @media (max-width: 680px) {
+            #scoreDock .comparison-total-row:has(.forecast-total) {
+                grid-template-columns: minmax(max-content, 1fr) minmax(0, 104px) minmax(max-content, 1fr);
+            }
+        }
+        @media (max-width: 380px) {
+            #scoreDock .comparison-total-row .forecast-total { padding-inline: 4px; font-size: 12px; gap: 4px; }
+        }
+        #scoreDock:has(.forecast-total) ~ .app-toast {
+            bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+            pointer-events: none;
+        }
         .rank-status, .rank-list-heading { text-align: center; color: var(--text-soft); font-size: 13px; margin-bottom: 10px; }
         .rank-status:empty { display: none; }
         .ranking-view[data-layout=list] .ranking-scroll, .ranking-view[data-layout=list]::before,
@@ -7235,6 +7273,11 @@ function createUndoIconButton(profileName) {
                 projectionRequestVersion += 1;
             }
 
+            function updateForecastReturn(dialog) {
+                const back = dialog?.querySelector('.forecast-return');
+                if (back) back.disabled = !!dialog.querySelector('.forecast-methods[data-pending]');
+            }
+
             function appendProjectionHeader(titleText, backAction) {
                 const heading = document.createElement('div');
                 heading.className = 'profile-import-heading-row';
@@ -7296,6 +7339,7 @@ function createUndoIconButton(profileName) {
 
             function renderDecathlonProjectionList() {
                 cancelPendingSearch();
+                updateForecastReturnAfterSelection();
                 const requestVersion = ++projectionRequestVersion;
                 const currentYear = new Date().getFullYear();
                 const displayedItems = [];
@@ -7591,12 +7635,22 @@ function createUndoIconButton(profileName) {
                 }, 0);
             }
 
+            function updateForecastReturnAfterSelection() {
+                const pending = editor.querySelector('.forecast-methods[data-pending]');
+                if (!pending) return;
+                delete pending.dataset.pending;
+                updateForecastReturn(editor.closest('.app-dialog'));
+            }
+
             function appendProjectionOptions(link) {
                 const target = options.targetProfile || profile;
                 const index = options.athleteIndex || 0;
                 const current = getProfileForecast(target, index);
                 const picker = createForecastPicker(current?.method, async method => {
                     const request = ++projectionRequestVersion;
+                    const dialog = picker.closest('.app-dialog');
+                    picker.dataset.pending = String(request);
+                    updateForecastReturn(dialog);
                     message.textContent = 'Hochrechnung wird geladen …';
                     const isCurrent = () => request === projectionRequestVersion && picker.isConnected
                         && !picker.closest('[data-closing]') && currentViewKey === 'profile:' + target.name;
@@ -7614,6 +7668,9 @@ function createUndoIconButton(profileName) {
                         editor.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
                     } catch (error) {
                         if (isCurrent()) message.textContent = 'Daten konnten nicht geladen werden. Bitte erneut versuchen.';
+                    } finally {
+                        if (picker.dataset.pending === String(request)) delete picker.dataset.pending;
+                        updateForecastReturn(dialog);
                     }
                 });
                 const actions = document.createElement('div');
@@ -7638,6 +7695,7 @@ function createUndoIconButton(profileName) {
             function renderEditor() {
                 cancelPendingSearch();
                 cancelPendingProjection();
+                updateForecastReturnAfterSelection();
                 editor.innerHTML = '';
 
                 const currentProfileLink = normalizeWorldAthleticsLink(profile && profile.worldAthletics);
@@ -8919,16 +8977,24 @@ function createUndoIconButton(profileName) {
                 if (!total) return;
                 const cluster = total.closest('.total-performance-cluster');
                 let note = cluster.parentElement.querySelector('.forecast-total');
-                if (!note && !estimated) return;
+                if (!forecast) {
+                    note?.remove();
+                    return;
+                }
                 if (!note) {
-                    note = document.createElement('span');
+                    note = document.createElement('button');
+                    note.type = 'button';
                     note.className = 'forecast-total';
-                    note.setAttribute('aria-live', 'polite');
+                    note.title = single ? 'Hochrechnung ausschalten' : 'Hochrechnung für ' + name + ' ausschalten';
+                    note.onclick = () => setProfileForecast(profile, index, null);
                     cluster.after(note);
                 }
-                const label = forecastMethods[forecast?.method]?.[0] || 'ZK';
-                const text = estimated ? label + ' · ' + (entry.complete ? entry.totalPoints + ' P' : '–') : '';
-                if (note.textContent !== text) note.textContent = text;
+                const label = forecastMethods[forecast.method]?.[0] || 'ZK';
+                const text = estimated ? label + ' · ' + (entry.complete ? entry.totalPoints + ' P' : '–') : label;
+                if (note.textContent !== text) {
+                    note.textContent = text;
+                    note.setAttribute('aria-label', text + ', ' + note.title);
+                }
             });
             if (single) updateSingleProfileCumulative(profile.name, combined);
             else updateComparisonRowStates(profile.name, combined);
@@ -8960,6 +9026,10 @@ function createUndoIconButton(profileName) {
                 section.append(editor.element);
                 content.append(section);
             });
+            const back = createPrimaryButton('Zurück zum Profil');
+            back.classList.add('forecast-return');
+            back.onclick = () => closeModal(modal);
+            content.append(back);
             document.body.append(modal);
         }
 
