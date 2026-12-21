@@ -9,7 +9,7 @@
     <link rel="manifest" href="manifest.json">
 
     <!-- Theme color für die mobile Ansicht -->
-    <meta name="theme-color" content="#262626">
+    <meta name="theme-color" content="#24292d">
 
     <!-- Icons -->
     <link rel="icon" href="imgs/appIcon.png" sizes="192x192">
@@ -23,20 +23,33 @@
             --focus-ring: 0 0 0 3px rgba(143, 208, 163, 0.18);
             --motion-standard: 220ms cubic-bezier(0.22, 1, 0.36, 1);
             --motion-entrance: 320ms cubic-bezier(0.16, 1, 0.3, 1);
-            --page-bg-color: #262626;
-            --page-bg-image: radial-gradient(circle at top, rgba(108, 151, 122, 0.18), transparent 34%), linear-gradient(180deg, #1f2328 0%, #262626 42%, #222629 100%);
+            --page-bg-color: #1b1f22;
+            --page-bg-image: none;
+            --bar: #24292d;
+            --surface: #292f33;
+            --field: #353c41;
+            --line: #3b4349;
+            --primary: #326b4d;
+            --pb: #f2c14e;
+            --sb: #62b6e9;
+            --danger: #f08080;
+            --radius-badge: 4px;
+            --radius-small: 6px;
+            --radius-control: 8px;
+            --radius-panel: 12px;
+            --radius-dialog: 18px;
             --sticky-title-height: 48px;
             --surface-soft: rgba(255, 255, 255, 0.06);
             --surface-mid: rgba(255, 255, 255, 0.1);
             --surface-strong: rgba(255, 255, 255, 0.16);
             --border-soft: rgba(255, 255, 255, 0.08);
             --border-mid: rgba(255, 255, 255, 0.18);
-            --text-main: #f4f6f8;
-            --text-soft: rgba(232, 237, 241, 0.72);
+            --text-main: #f3f5f6;
+            --text-soft: #afbac1;
             --text-muted: rgba(220, 226, 233, 0.48);
             --shadow-soft: 0 16px 30px rgba(0, 0, 0, 0.16);
             --shadow-mid: 0 20px 42px rgba(0, 0, 0, 0.22);
-            --radius-card: 22px;
+            --radius-card: 16px;
             --app-topbar-height: 0px;
             --view-header-height: 0px;
         }
@@ -1831,16 +1844,9 @@
             font-weight: bold;
             color: white;
             min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
             white-space: normal;
             line-height: 1.15;
-            display: -webkit-box;
-            -webkit-box-orient: vertical;
-            -webkit-line-clamp: 2;
-            line-clamp: 2;
-            max-height: 2.3em;
-            overflow-wrap: break-word;
+            overflow-wrap: anywhere;
         }
 
         .ranking-value-cell.is-best {
@@ -2145,27 +2151,49 @@
             width: calc(100% - 2px) !important;
         }
 
-        .comparison-performance.has-record-hint .comparison-performance-input {
-            font-size: var(--wa-record-font-size, 22px) !important;
-            text-indent: calc(-1 * var(--wa-record-value-shift, 0px));
+        .comparison-score {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            min-height: 18px;
+            flex-wrap: wrap;
         }
 
-        .comparison-performance .wa-record-hint-slot {
-            position: absolute;
-            top: 50%;
-            right: 8px;
-            z-index: 2;
-            width: 28px;
-            height: 22px;
-            transform: translateY(-50%);
-            pointer-events: none;
+        .comparison-score .comparison-points {
+            width: auto;
+            white-space: nowrap;
         }
 
-        .comparison-performance .wa-record-hint {
-            min-width: 26px;
-            height: 20px;
-            padding: 0 3px;
-            border-radius: 6px;
+        .comparison-score .wa-record-hint-slot {
+            width: auto;
+            flex: 0 0 auto;
+            height: 18px;
+        }
+
+        .comparison-score .wa-record-hint-slot:empty {
+            display: none;
+        }
+
+        .comparison-score .wa-record-hint {
+            min-width: 0;
+            height: 18px;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 360px) {
+            .comparison-score {
+                margin-inline: -5px;
+                gap: 2px;
+            }
+
+            .comparison-score .comparison-points {
+                font-size: 12px;
+            }
+
+            .comparison-score .wa-record-hint {
+                padding-inline: 1px;
+            }
         }
 
         .comparison-projection-athlete {
@@ -4215,17 +4243,6 @@
             cursor: not-allowed;
         }
 
-        .analysis-profile-caption {
-            margin: 13px 4px 0;
-            overflow: hidden;
-            color: #c6cfd6;
-            font-size: 14px;
-            font-weight: bold;
-            text-align: center;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
         @media (max-width: 680px) {
             .labels-container.is-analysis-layout,
             .labels-container.is-ranking-layout.is-analysis-layout {
@@ -4343,6 +4360,372 @@
                 transition-duration: 0.01ms !important;
             }
         }
+        /* Shared controls and surfaces */
+        body, button, input, select {
+            font-family: 'Roboto', 'Segoe UI', sans-serif;
+            font-variant-numeric: tabular-nums;
+        }
+        #main, #stickyTitleBackdrop, .comparison-header, .labels-container:not(.is-ranking-layout) .view-header-row {
+            background: var(--bar);
+            backdrop-filter: none;
+            box-shadow: none;
+        }
+        .home-action, .analysis-chart-card, .analysis-summary-card, #mySidebar {
+            background: var(--surface);
+            box-shadow: none;
+        }
+        .home-action:hover { background: #323c3e; box-shadow: none; }
+        .analysis-summary-card.is-center { background: #293d36; }
+        .analysis-summary-card, .analysis-chart-card, .analysis-athlete-select-panel { border-radius: var(--radius-panel); }
+        .analysis-navigation, .em-preview-book-toolbar {
+            border: 0;
+            border-bottom: 1px solid var(--line);
+            border-radius: 0;
+            padding: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+        .analysis-navigation .analysis-tab, .analysis-navigation .analysis-back-button,
+        .em-preview-book-toolbar button {
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+        }
+        .analysis-navigation .analysis-tab.is-active, .em-preview-book-toolbar button.is-active {
+            box-shadow: inset 0 -2px var(--accent);
+            color: var(--accent);
+        }
+        .em-preview-view { border-radius: var(--radius-card); box-shadow: none; }
+        .sidebar-empty, .dialog-body .wa-search-panel {
+            background: none;
+            border: none;
+            padding: 0;
+        }
+        .sidebar-empty-button, .analysis-athlete-select-apply {
+            background: var(--primary);
+            border-radius: var(--radius-control);
+        }
+        .sidebar-action-menu button { border-radius: var(--radius-badge); }
+        .dialog-body .wa-link-summary { border-radius: var(--radius-panel); }
+        .dialog-body .wa-link-summary span { white-space: normal; overflow-wrap: anywhere; }
+        .dialog-body .wa-projection-options { border-radius: var(--radius-control); }
+        .dialog-body .wa-projection-options button { border-radius: 0 !important; }
+        .dialog-body label { flex-shrink: 0; }
+        .dialog-body .wa-search-row { grid-template-columns: minmax(0, 1fr); }
+        .dialog-body :is(.profile-import-competition,.wa-search-result) { flex-shrink: 0; }
+        .dialog-body .profile-import-preview-item { border-radius: var(--radius-small); }
+        .input, .inputcomparison {
+            background: var(--field);
+            border-radius: var(--radius-control);
+            border-color: #536069;
+        }
+        .comparison-list .comparison-athlete-column {
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+            padding: 2px 0;
+        }
+        .comparison-discipline-row { border-color: var(--line); }
+        .comparison-athlete-column.is-leading .comparison-points { color: var(--accent); font-weight: 700; }
+        .comparison-performance .comparison-performance-input { padding-inline: 3px; }
+        .wa-record-hint.is-pb { color: var(--pb); }
+        .wa-record-hint.is-sb { color: var(--sb); }
+        .wa-record-hint { border-radius: var(--radius-badge); }
+        .sidebar-action-menu button.is-danger, .quick-actions-menu button.is-danger { color: var(--danger); }
+
+        /* Keep the scores inside the visible viewport, above mobile browser controls. */
+        body.content-view-active:not(.ranking-view-active) {
+            height: 100dvh;
+            margin-block: 0;
+        }
+        #scoreDock {
+            flex: none;
+            background: var(--bar);
+            border-top: 1px solid var(--line);
+            padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+            z-index: 20;
+        }
+        #scoreDock:empty, .mobile-input-active #scoreDock, body:not(.content-view-active) #scoreDock { display: none; }
+        #scoreDock > div {
+            width: min(calc(100% - 20px), 932px);
+            padding: 0;
+            height: 50px;
+            margin: auto;
+            border: 0;
+            border-radius: 0;
+            background: none;
+            box-shadow: none;
+            animation: none;
+            color: var(--text-main);
+        }
+        #scoreDock .profile-total-summary { display: flex; flex-direction: row; padding-inline: 8px; }
+        #scoreDock .profile-total-label { font-size: 14px; color: var(--text-soft); text-align: left; }
+        #scoreDock .profile-total-value, #scoreDock .comparison-total-points { font-size: clamp(18px, 5vw, 23px); }
+        #scoreDock .comparison-total-summary {
+            width: var(--comparison-width, 100%);
+            margin-left: var(--comparison-left, 0);
+        }
+        #scoreDock .comparison-total-row {
+            height: 100%;
+            grid-template-columns: minmax(0,1fr) 112px minmax(0,1fr);
+            gap: 10px;
+        }
+        #scoreDock .total-performance-cluster { gap: 4px; }
+        @media (max-width: 680px) {
+            #scoreDock .comparison-total-row {
+                grid-template-columns: minmax(0,1fr) 104px minmax(0,1fr);
+                gap: 6px;
+            }
+        }
+        @media (max-height: 440px) and (orientation: landscape) {
+            #scoreDock { padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+            #scoreDock > div { height: 36px; }
+            #scoreDock :is(.profile-total-value, .comparison-total-points) { font-size: 18px; }
+        }
+        @media (max-width: 360px) {
+            #scoreDock .has-total-record-hint .comparison-total-points { font-size: 15px; }
+            .comparison-performance .comparison-performance-input { font-size: 19px !important; }
+        }
+
+        #mySidebar .sidebar-section-title {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 5px;
+            padding: 0 14px 0 12px;
+            min-height: 34px;
+            letter-spacing: .05em;
+            color: var(--text-soft);
+            cursor: pointer;
+        }
+        .sidebar-section-title span {
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 0;
+            color: #a4b0b9;
+        }
+        .sidebar-section-title::after {
+            content: '';
+            width: 6px;
+            height: 6px;
+            flex: none;
+            margin-left: auto;
+            border: solid currentColor;
+            border-width: 0 1.5px 1.5px 0;
+            transform: rotate(-45deg);
+        }
+        .sidebar-section-title[aria-expanded=true]::after {
+            transform: translateY(-2px) rotate(45deg);
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .sidebar-section-title::after { transition: transform 160ms ease; }
+        }
+        #mySidebar [hidden] { display: none; }
+        #mySidebar .sidebar-main-button { font-size: 14px; padding-left: 14px; min-height: 38px; }
+        .sidebar-main-button span { overflow-wrap: anywhere; min-width: 0; }
+        .sidebar-entry.pinned .sidebar-main-button::before { content: '★'; color: var(--accent); font-size: 11px; }
+        .sidebar-entry.is-active { background: #30453c; border-radius: 0; }
+        #mySidebar .sidebar-section { margin-top: 18px; }
+        #mySidebar .sidebar-action-menu { max-width: calc(100vw - 32px); }
+        .sidebar-entry.has-open-menu { z-index: 5; }
+
+        /* One scroll surface for forms, including short landscape viewports. */
+        .app-dialog {
+            padding: 14px;
+            height: var(--dialog-height, 100dvh);
+            top: var(--dialog-top, 0px) !important;
+        }
+        .app-dialog .dialog-body {
+            width: min(100%, 480px);
+            max-height: min(100%, 800px);
+            padding: 24px;
+            gap: 16px;
+            border-radius: var(--radius-dialog);
+            background: #e8edf1;
+            box-shadow: 0 12px 40px #0004;
+            overscroll-behavior: contain;
+            overflow-wrap: anywhere;
+            font-size: 15px;
+        }
+        .dialog-body > * { flex-shrink: 0; }
+        .dialog-body > :first-child { align-items: center; }
+        .dialog-body :where(div,span,button,input,select,label) {
+            min-width: 0;
+            box-sizing: border-box;
+            max-width: 100%;
+        }
+        .dialog-body h3 { font-size: 20px; line-height: 1.25; }
+        .dialog-body :is(input:not([type=checkbox]),select,button) {
+            border-radius: var(--radius-control) !important;
+            box-shadow: none !important;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+        .dialog-body :is(input[type=text],input[type=search],select) { min-height: 46px; font-size: 16px !important; }
+        .dialog-body .primary-action { min-height: 44px; }
+        .dialog-body > :first-child button { background: transparent !important; border: 0 !important; }
+        .dialog-body :is(.wa-search-result,.profile-import-competition,.wa-linked-name) { white-space: normal; overflow-wrap: anywhere; }
+        @media (max-width: 680px), (max-height: 500px) {
+            .app-dialog .dialog-body { padding: 18px; gap: 12px; }
+            .dialog-body h3 { font-size: 19px; }
+            .dialog-body .primary-action { padding-inline: 10px !important; }
+        }
+        .wa-wait {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            color: #435664;
+            font-size: 13px;
+        }
+        .wa-wait button {
+            border: 0;
+            background: var(--primary);
+            color: white;
+            padding: 8px;
+        }
+        input.wa-loading {
+            padding-right: 36px !important;
+            background-image: radial-gradient(circle, var(--primary) 3px, transparent 4px) !important;
+            background-size: 18px 18px;
+            background-repeat: no-repeat !important;
+            background-position: right 10px center !important;
+            animation: wa-dot 900ms ease-in-out infinite alternate;
+        }
+        .wa-loading:not(input)::after {
+            content: '';
+            display: block;
+            margin-top: 10px;
+            height: 42px;
+            background: linear-gradient(currentColor 0 0) 0 0 / 65% 10px no-repeat,
+                        linear-gradient(currentColor 0 0) 100% 0 / 16% 10px no-repeat,
+                        linear-gradient(currentColor 0 0) 0 23px / 36% 8px no-repeat;
+            opacity: .14;
+            animation: wa-fade 900ms ease-in-out infinite alternate;
+        }
+        #worldAthleticsSyncButton { position: relative; }
+        #worldAthleticsSyncButton.is-syncing::after {
+            content: '';
+            position: absolute;
+            bottom: 1px;
+            left: 0;
+            height: 3px;
+            width: var(--progress,0%);
+            background: var(--accent);
+            transition: width 150ms;
+        }
+        @keyframes wa-dot { to { background-size: 30px 18px; } }
+        @keyframes wa-fade { to { opacity: .32; } }
+        @media (prefers-reduced-motion: reduce) {
+            input.wa-loading, .wa-loading:not(input)::after { animation: none; }
+        }
+
+        .em-preview-book-toolbar { background: var(--bar); }
+        .app-dialog .profile-manage-actions { gap: 6px !important; }
+        .app-dialog .profile-manage-action { padding: 10px 2px !important; font-size: clamp(12px,3.2vw,14px) !important; }
+        .rank-controls {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0,1fr)) 40px 40px;
+            gap: 4px;
+            max-width: 550px;
+            margin: 0 auto 12px;
+        }
+        .rank-controls :is(button,select), .rank-status button {
+            background: var(--surface);
+            color: var(--text-main);
+            border: 0;
+            border-radius: var(--radius-control);
+            min-width: 0;
+            padding: 4px;
+            min-height: 42px;
+            cursor: pointer;
+            font-size: clamp(12px,3vw,15px);
+        }
+        .rank-controls button[aria-pressed] { border-radius: 0; background: transparent; }
+        .rank-controls button[aria-pressed=true] { color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+        .rank-controls button:not([aria-pressed]) { font-size: 23px; }
+        .rank-controls select { grid-column: 1 / -1; padding-inline: 10px; }
+        .rank-status, .rank-list-heading { text-align: center; color: var(--text-soft); font-size: 13px; margin-bottom: 10px; }
+        .rank-status:empty { display: none; }
+        .ranking-view[data-layout=list] .ranking-scroll, .ranking-view[data-layout=list]::before,
+        .ranking-view[data-layout=table] .rank-list { display: none; }
+        .ranking-view:fullscreen, .ranking-view.expanded {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100dvh;
+            margin: 0;
+            z-index: 45;
+            background: var(--page-bg-color);
+            padding: max(8px,env(safe-area-inset-top)) 8px max(16px,env(safe-area-inset-bottom));
+            box-sizing: border-box;
+            overflow: auto;
+            overscroll-behavior: contain;
+        }
+        .ranking-view:fullscreen .rank-controls, .ranking-view.expanded .rank-controls {
+            position: sticky; top: 0; z-index: 8; background: var(--page-bg-color);
+        }
+        .rank-list { max-width: 760px; margin-inline: auto; }
+        .rank-list details { border-bottom: 1px solid var(--line); }
+        .rank-list summary {
+            display: grid;
+            grid-template-columns: 38px minmax(0,1fr) auto 12px;
+            align-items: first baseline;
+            gap: 8px;
+            padding: 13px 6px;
+            cursor: pointer;
+            overflow-wrap: anywhere;
+        }
+        .rank-list summary::-webkit-details-marker { display:none; }
+        .rank-list summary::after { content: '›'; align-self: center; color: var(--text-soft); font-size: 21px; }
+        .rank-list details[open] summary::after { transform: rotate(90deg); }
+        .rank-list strong { text-align: right; }
+        .rank-list small, .ranking-name small { display: block; font-size: 12px; font-weight: 400; color: var(--text-soft); margin-top: 4px; }
+        .rank-list details > div { display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: right; padding: 6px 26px; font-size: 14px; }
+        .rank-list details > div span:first-child { text-align: left; }
+        .ranking-view .estimated,
+        .ranking-view .estimated :is(.ranking-value, .ranking-subvalue) {
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+            font-weight: 400;
+            font-style: italic;
+            color: #afbec8;
+        }
+        .ranking-view .ranking-total-points.estimated { color: #c1d5ca; }
+        .ranking-view .estimated .ranking-discipline-rank { font-weight: 500; }
+        .rank-list .ranking-place { display: block; }
+        .rank-status button { padding-inline: 10px; }
+        .ranking-view:fullscreen .rank-expand, .ranking-view.expanded .rank-expand { color: var(--accent); }
+        body:has(.ranking-view.expanded:not([hidden])) .labels-container:has(.expanded) { animation: none !important; }
+        .ranking-view .rank-change { display: block; font-size: 11px; color: var(--text-soft); }
+        .rank-list .ranking-place { margin: 0; }
+        .ranking-view .rank-change.up { color: var(--sb); }
+        .ranking-view .rank-change.down { color: #ffb368; }
+        .ranking-table .ranking-cell { box-shadow: none; backdrop-filter: none; }
+        .ranking-table .ranking-athlete { background: #34404b; }
+        .ranking-row:not(.ranking-header) .ranking-athlete {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            align-content: center;
+            align-items: first baseline;
+        }
+        .ranking-table .ranking-total { background: #2e543f; }
+        .ranking-table .ranking-header .ranking-athlete { justify-content: center; text-align: center; }
+        .ranking-name small { line-height: 1.3; white-space: nowrap; }
+        .ranking-table .ranking-row { grid-template-columns: minmax(134px,1.6fr) repeat(10,minmax(88px,1fr)) minmax(104px,1.1fr); }
+        @media (max-width: 980px) {
+            .labels-container .ranking-view:not(:fullscreen):not(.expanded) { width: 100%; margin: 6px 0; }
+            .ranking-table .ranking-row { grid-template-columns: 116px repeat(10,minmax(66px,1fr)) 88px; }
+            .ranking-table .ranking-cell { padding: 5px 3px; min-height: 56px; }
+            .ranking-table .ranking-header .ranking-cell { min-height: 36px; font-size: 12px; }
+            .ranking-table .ranking-row + .ranking-row { margin-top: 4px; }
+            .ranking-table .ranking-subvalue { font-size: 10px; }
+            .ranking-table .ranking-total { position: relative; z-index: auto; }
+            .ranking-table .ranking-total small { font-size: 11px; }
+        }
+        @media (max-width: 360px) {
+            .rank-controls { grid-template-columns: 1fr 1fr 34px 34px; gap: 2px; }
+            .rank-controls button[aria-pressed] { padding-inline: 1px; }
+        }
     </style>
 </head>
 
@@ -4452,7 +4835,7 @@
 
         <div class="labels-container"></div>
     </div>
-
+    <footer id="scoreDock" aria-label="Gesamtpunktzahl"></footer>
     <script src="vendor/chart.umd.min.js"></script>
     <script>
         const viewScrollPositions = {};
@@ -4740,6 +5123,54 @@
                 }
             });
             return mergedMap;
+        }
+
+        const pendingIndicators = new WeakMap();
+        async function withLoading(element, promise) {
+            const token = {};
+            pendingIndicators.set(element, token);
+            const slow = document.createElement('div');
+            slow.className = 'wa-wait';
+            const isSearch = element.matches('input');
+            const cancel = () => {
+                slow.remove();
+                if (pendingIndicators.get(element) !== token) return;
+                pendingIndicators.delete(element);
+                element.classList.remove('wa-loading');
+                element.removeAttribute('aria-busy');
+            };
+            if (isSearch) element.addEventListener('input', cancel, { once: true });
+            const delayed = setTimeout(() => {
+                if (pendingIndicators.get(element) !== token || !element.isConnected) return;
+                slow.textContent = 'Daten werden weiterhin geladen …';
+                if (isSearch) element.after(slow);
+                else element.append(slow);
+            }, 3000);
+            const retry = setTimeout(() => {
+                if (!isSearch || !slow.isConnected || pendingIndicators.get(element) !== token) return;
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.textContent = 'Erneut versuchen';
+                button.onclick = () => {
+                    worldAthleticsAthleteSearchCache.delete(normalizeWorldAthleticsSearchText(element.value));
+                    element.dispatchEvent(new Event('input', { bubbles: true }));
+                };
+                slow.append(button);
+            }, 10000);
+            const delay = setTimeout(() => {
+                if (pendingIndicators.get(element) !== token) return;
+                element.setAttribute('aria-busy', 'true');
+                element.classList.add('wa-loading');
+            }, 250);
+            try {
+                return await promise;
+            } finally {
+                clearTimeout(delay);
+                clearTimeout(delayed);
+                clearTimeout(retry);
+                element.removeEventListener('input', cancel);
+                cancel();
+            }
         }
 
         async function fetchWorldAthleticsJson(path) {
@@ -5188,8 +5619,15 @@
             }
 
             worldAthleticsSyncPromise = (async function() {
-                const results = await Promise.allSettled(athleteIds.map(function(athleteId) {
-                    return fetchWorldAthleticsData(athleteId);
+                let finished = 0;
+                const sync = document.getElementById('worldAthleticsSyncButton');
+                sync.style.setProperty('--progress', '0%');
+                const results = await Promise.allSettled(athleteIds.map(async function(athleteId) {
+                    try {
+                        return await fetchWorldAthleticsData(athleteId);
+                    } finally {
+                        sync.style.setProperty('--progress', (++finished / athleteIds.length * 100) + '%');
+                    }
                 }));
                 let updatedAthletes = 0;
                 let failedAthletes = 0;
@@ -6054,7 +6492,7 @@
 
         function bindEnterKeyToOk(modal, okButton) {
             modal.addEventListener('keydown', function(event) {
-                if (event.key === 'Enter') {
+                if (event.key === 'Enter' && !event.target.closest('button,select,textarea')) {
                     event.preventDefault();
                     okButton.click();
                 }
@@ -6164,6 +6602,7 @@
         }
 
         function setContentViewActive(isActive) {
+            document.getElementById('scoreDock').replaceChildren();
             document.body.classList.toggle('content-view-active', isActive);
             document.documentElement.classList.toggle('content-view-active', isActive);
         }
@@ -6372,41 +6811,48 @@
             });
         }
 
+        function fitOpenDialogs() {
+            const viewport = window.visualViewport;
+            if (!viewport) return;
+            document.querySelectorAll('.app-dialog').forEach(modal => {
+                modal.style.setProperty('--dialog-height', viewport.height + 'px');
+                modal.style.setProperty('--dialog-top', viewport.offsetTop + 'px');
+            });
+        }
+        window.visualViewport?.addEventListener('resize', fitOpenDialogs);
+        window.visualViewport?.addEventListener('scroll', fitOpenDialogs);
+
         function createUnifiedModal(titleText, widthValue) {
+            requestAnimationFrame(fitOpenDialogs);
             var modal = document.createElement('div');
+            modal.className = 'app-dialog';
+            modal.setAttribute('role', 'dialog');
+            modal.setAttribute('aria-modal', 'true');
+            modal.setAttribute('aria-label', titleText);
             modal.style.position = 'fixed';
             modal.style.zIndex = '60';
             modal.style.inset = '0';
-            modal.style.padding = '24px';
             modal.style.boxSizing = 'border-box';
             modal.style.background = 'rgba(6, 10, 18, 0.62)';
-            modal.style.backdropFilter = 'blur(8px)';
             modal.style.display = 'flex';
             modal.style.justifyContent = 'center';
             modal.style.alignItems = 'center';
             modal.style.animation = 'modal-backdrop-in 220ms ease forwards';
 
             var content = document.createElement('div');
-            content.style.width = widthValue || 'min(92vw, 520px)';
-            content.style.maxWidth = '100%';
-            content.style.maxHeight = window.innerWidth <= 680 ? 'min(88vh, 760px)' : 'min(86vh, 760px)';
+            content.className = 'dialog-body';
+            if (widthValue) content.style.maxWidth = widthValue;
             content.style.overflowY = 'auto';
             content.style.boxSizing = 'border-box';
-            content.style.padding = window.innerWidth <= 680 ? '24px 22px 26px 22px' : '28px';
             content.style.border = '1px solid rgba(255, 255, 255, 0.14)';
-            content.style.borderRadius = '24px';
-            content.style.background = 'linear-gradient(180deg, rgba(233, 238, 245, 0.985) 0%, rgba(212, 220, 231, 0.97) 100%)';
-            content.style.boxShadow = '0 30px 64px rgba(0, 0, 0, 0.34)';
             content.style.display = 'flex';
             content.style.flexDirection = 'column';
-            content.style.gap = '18px';
             content.style.position = 'relative';
             content.style.color = '#1b2633';
             content.style.animation = 'modal-sheet-in 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards';
 
             var header = document.createElement('div');
             header.style.display = 'flex';
-            header.style.alignItems = 'flex-start';
             header.style.justifyContent = 'space-between';
             header.style.gap = '16px';
             header.style.paddingBottom = '4px';
@@ -6420,8 +6866,6 @@
             var title = document.createElement('h3');
             title.textContent = titleText;
             title.style.margin = '0';
-            title.style.fontSize = '24px';
-            title.style.lineHeight = '1.1';
             title.style.color = '#18212c';
             headingGroup.appendChild(title);
 
@@ -6507,8 +6951,9 @@
             button.style.alignSelf = 'flex-end';
             button.style.padding = '12px 22px';
             button.style.border = 'none';
-            button.style.borderRadius = '14px';
-            button.style.background = 'linear-gradient(135deg, #3e7b55 0%, #2d5e40 100%)';
+            button.className = 'primary-action';
+            button.style.borderRadius = 'var(--radius-control)';
+            button.style.background = 'var(--primary)';
             button.style.color = '#ffffff';
             button.style.fontSize = '15px';
             button.style.fontWeight = 'bold';
@@ -6663,89 +7108,26 @@ function createUndoIconButton(profileName) {
             }
         }
 
-        function positionComparisonRecordHint(input, container, hint) {
-            if (!input || !container || !hint || !input.isConnected || !hint.isConnected) {
-                return;
-            }
-
-            input.style.removeProperty('--wa-record-value-shift');
-            input.style.removeProperty('--wa-record-font-size');
-            const inputRect = input.getBoundingClientRect();
-            const hintRect = hint.getBoundingClientRect();
-            if (inputRect.width <= 0 || hintRect.width <= 0) {
-                return;
-            }
-
-            const computedStyle = window.getComputedStyle(input);
-            const baseFontSize = Number.parseFloat(computedStyle.fontSize) || 22;
-            const fontWeight = computedStyle.fontWeight || '700';
-            const fontFamily = computedStyle.fontFamily || 'sans-serif';
-            const canvas = positionComparisonRecordHint.canvas
-                || (positionComparisonRecordHint.canvas = document.createElement('canvas'));
-            const context = canvas.getContext('2d');
-            if (!context) {
-                return;
-            }
-
-            function measureValue(fontSize) {
-                context.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
-                return context.measureText(input.value || '').width;
-            }
-
-            const leftSafetyGap = 5;
-            const badgeGap = 5;
-            const availableWidth = Math.max(
-                1,
-                hintRect.left - inputRect.left - leftSafetyGap - badgeGap
-            );
-            let targetFontSize = baseFontSize;
-            let valueWidth = measureValue(targetFontSize);
-            if (valueWidth > availableWidth) {
-                targetFontSize = Math.max(15, baseFontSize * availableWidth / valueWidth);
-                valueWidth = measureValue(targetFontSize);
-                input.style.setProperty('--wa-record-font-size', `${targetFontSize.toFixed(2)}px`);
-            }
-
-            const inputCenter = inputRect.left + inputRect.width / 2;
-            const maximumValueRight = hintRect.left - badgeGap;
-            const requiredShift = Math.max(0, inputCenter + valueWidth / 2 - maximumValueRight);
-            const maximumShift = Math.max(
-                0,
-                inputCenter - valueWidth / 2 - inputRect.left - leftSafetyGap
-            );
-            input.style.setProperty(
-                '--wa-record-value-shift',
-                `${Math.min(requiredShift, maximumShift).toFixed(2)}px`
-            );
-        }
-
         function updateWorldAthleticsRecordHint(profile, disciplineIndex, input, container) {
             if (!input || !container) {
                 return;
             }
-            let slot = container.querySelector('.wa-record-hint-slot');
+            const score = container.closest('.comparison-athlete-column')?.querySelector('.comparison-score');
+            const hintParent = score || container;
+            let slot = hintParent.querySelector('.wa-record-hint-slot');
             if (!slot) {
                 slot = document.createElement('span');
                 slot.className = 'wa-record-hint-slot';
                 slot.setAttribute('aria-live', 'polite');
-                container.appendChild(slot);
+                hintParent.appendChild(slot);
             }
             slot.innerHTML = '';
-            container.classList.remove('has-record-hint');
-            input.style.removeProperty('--wa-record-value-shift');
-            input.style.removeProperty('--wa-record-font-size');
             const hintLabel = getWorldAthleticsRecordHint(profile, disciplineIndex, input.value);
             if (!hintLabel) {
                 return;
             }
             const hint = createWorldAthleticsRecordHint(hintLabel);
             slot.appendChild(hint);
-            if (container.classList.contains('comparison-performance')) {
-                container.classList.add('has-record-hint');
-                window.requestAnimationFrame(function() {
-                    positionComparisonRecordHint(input, container, hint);
-                });
-            }
         }
 
         function createProfileActionsMenu(actions, accessibleLabel = 'Profilaktionen') {
@@ -7122,9 +7504,9 @@ function createUndoIconButton(profileName) {
 
                 (async function() {
                     try {
-                        const candidates = await fetchWorldAthleticsAdultDecathlonCandidates(
+                        const candidates = await withLoading(loadingStatus, fetchWorldAthleticsAdultDecathlonCandidates(
                             selectedLink.athleteId
-                        );
+                        ));
                         if (!isCurrentRequest()) {
                             return;
                         }
@@ -8042,11 +8424,11 @@ function createUndoIconButton(profileName) {
                     searchTimer = window.setTimeout(async function() {
                         searchTimer = null;
                         try {
-                            const athletes = await searchWorldAthleticsDecathletes(searchTerm, 5, function(partialAthletes) {
+                            const athletes = await withLoading(searchInput, searchWorldAthleticsDecathletes(searchTerm, 5, function(partialAthletes) {
                                 if (requestVersion === searchRequestVersion) {
                                     renderSuggestions(partialAthletes);
                                 }
-                            });
+                            }));
                             if (requestVersion !== searchRequestVersion) {
                                 return;
                             }
@@ -8106,7 +8488,7 @@ function createUndoIconButton(profileName) {
                 flow.appendChild(list);
 
                 try {
-                    const decathlons = await fetchWorldAthleticsCompleteDecathlons(athlete.id);
+                    const decathlons = await withLoading(status, fetchWorldAthleticsCompleteDecathlons(athlete.id));
                     if (stageVersion !== importStageVersion || !modal.isConnected) {
                         return;
                     }
@@ -8177,7 +8559,7 @@ function createUndoIconButton(profileName) {
 
                 let values;
                 try {
-                    values = await fetchWorldAthleticsDecathlonValues(athlete.id, decathlon);
+                    values = await withLoading(status, fetchWorldAthleticsDecathlonValues(athlete.id, decathlon));
                     if (values.length !== 10 || !values.every(Boolean)) {
                         throw new Error('Für diesen Zehnkampf sind nicht alle Einzeldisziplinen verfügbar.');
                     }
@@ -8812,7 +9194,7 @@ function createUndoIconButton(profileName) {
 
                     try {
                         const decathlons = getRecommendedAdultDecathlons(
-                            await fetchWorldAthleticsAdultDecathlonCandidates(link.athleteId)
+                            await withLoading(status, fetchWorldAthleticsAdultDecathlonCandidates(link.athleteId))
                         );
                         editor.innerHTML = '';
                         appendProjectionHeader('Zehnkampf auswählen', renderOptions);
@@ -8895,6 +9277,7 @@ function createUndoIconButton(profileName) {
                         : [];
 
                     rankings.push({
+                        pinned: ranking.pinned === true,
                         name: sanitizedName,
                         selectedProfiles: selectedProfiles,
                         type: ranking.type === 'archive' ? 'archive' : 'active',
@@ -8967,7 +9350,6 @@ function createUndoIconButton(profileName) {
                 .map(profile => {
                     ensureProfileShape(profile);
                     const totalPoints = getTotalPointsFromResults(profile.results.slice(0, 10));
-                    profile.totalPoints = totalPoints;
 
                     return {
                         name: profile.name,
@@ -8986,17 +9368,12 @@ function createUndoIconButton(profileName) {
         }
 
         function buildDescendingRanks(values) {
-            const sortedValues = values.map(function(value) {
-                const numericValue = Number(value);
-                return Number.isFinite(numericValue) ? numericValue : 0;
-            }).sort(function(a, b) {
-                return b - a;
+            const numeric = values.map(value => Number.isFinite(Number(value)) ? Number(value) : 0);
+            const ranks = new Map();
+            numeric.slice().sort((a, b) => b - a).forEach((value, i) => {
+                if (!ranks.has(value)) ranks.set(value, i + 1);
             });
-
-            return values.map(function(value) {
-                const numericValue = Number(value);
-                return sortedValues.indexOf(Number.isFinite(numericValue) ? numericValue : 0) + 1;
-            });
+            return numeric.map(value => ranks.get(value));
         }
 
         function getCumulativePoints(results) {
@@ -9008,7 +9385,7 @@ function createUndoIconButton(profileName) {
         }
 
         // Okabe-Ito palette plus line patterns keeps series distinguishable with color-vision deficiencies.
-        const ANALYSIS_COLORS = ['#0072B2', '#E69F00', '#CC79A7', '#56B4E9', '#F0E442', '#D55E00', '#009E73', '#EDEDED'];
+        const ANALYSIS_COLORS = ['#56B4E9', '#E69F00', '#009E73', '#CC79A7', '#F0E442', '#D55E00', '#A5B4FC', '#D1D5DB'];
         const ANALYSIS_LINE_DASHES = [[], [9, 4], [2, 4], [11, 4, 2, 4], [5, 3], [13, 4], [3, 3, 9, 3], [1, 4]];
         const ANALYSIS_POINT_STYLES = ['circle', 'rectRounded', 'triangle', 'rectRot', 'star', 'crossRot', 'rect', 'cross'];
         const analysisChartInstances = [];
@@ -9137,7 +9514,7 @@ function createUndoIconButton(profileName) {
         }
 
         function getAnalysisPointStyle(entryIndex) {
-            const styleGroup = Math.floor(entryIndex / ANALYSIS_COLORS.length);
+            const styleGroup = entryIndex;
             return ANALYSIS_POINT_STYLES[(entryIndex + styleGroup) % ANALYSIS_POINT_STYLES.length];
         }
 
@@ -9309,6 +9686,7 @@ function createUndoIconButton(profileName) {
         });
 
         document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') document.querySelector('.ranking-view.expanded')?.classList.remove('expanded');
             if (event.key !== 'Escape') {
                 return;
             }
@@ -9466,7 +9844,7 @@ function createUndoIconButton(profileName) {
             restoreViewScrollPosition(currentViewKey);
         }
 
-        function openRankingAnalysis(rankingName) {
+        function openRankingAnalysis(rankingName, entries, method) {
             const ranking = getRankingByName(rankingName);
             if (!ranking || getSortedRankingEntries(ranking).length < 2) {
                 return;
@@ -9475,7 +9853,7 @@ function createUndoIconButton(profileName) {
             saveCurrentViewScrollPosition();
             currentViewKey = `analysis:ranking:${rankingName}`;
             setActiveSidebarItem('ranking', rankingName);
-            displayRankingAnalysis(ranking);
+            displayRankingAnalysis(ranking, entries, method);
             restoreViewScrollPosition(currentViewKey);
         }
 
@@ -9550,11 +9928,6 @@ function createUndoIconButton(profileName) {
             view.appendChild(tabs);
             view.appendChild(summary);
             view.appendChild(chartHost);
-
-            const profileCaption = document.createElement('div');
-            profileCaption.className = 'analysis-profile-caption';
-            profileCaption.textContent = profile.name;
-            view.appendChild(profileCaption);
 
             function renderComparisonAnalysisChart() {
                 destroyAnalysisCharts();
@@ -9784,8 +10157,7 @@ function createUndoIconButton(profileName) {
             updateResponsiveAppTitles();
         }
 
-        function displayRankingAnalysis(ranking) {
-            const entries = getSortedRankingEntries(ranking);
+        function displayRankingAnalysis(ranking, entries = getSortedRankingEntries(ranking), method = null) {
             if (entries.length < 2) {
                 return;
             }
@@ -9807,17 +10179,22 @@ function createUndoIconButton(profileName) {
                 activeTab = nextTab;
                 renderRankingAnalysisChart();
             }, function() {
-                openRankingResults(ranking.name);
+                openRankingResults(ranking.name, method);
             });
             view.appendChild(tabs);
 
             const chartHost = document.createElement('div');
             view.appendChild(chartHost);
 
-            const rankingCaption = document.createElement('div');
-            rankingCaption.className = 'analysis-profile-caption';
-            rankingCaption.textContent = ranking.name;
-            view.appendChild(rankingCaption);
+            // Relative ranks and gaps depend on the entire field. Only the points chart starts at zero.
+            const completed = method ? commonStage(entries.map(entry => entry.actual)) : 10;
+            function forecastSegments(entry, includeStart = false) {
+                if (!method) return undefined;
+                const first = includeStart ? entry.projected.indexOf(true) : completed;
+                if (first < 0 || first >= 10) return undefined;
+                const threshold = first + Number(includeStart);
+                return { borderDash: segment => segment.p1DataIndex >= threshold ? [6, 4] : [] };
+            }
 
             function getEntryColor(entryName) {
                 const index = entries.findIndex(function(entry) { return entry.name === entryName; });
@@ -10138,7 +10515,8 @@ function createUndoIconButton(profileName) {
                                 },
                                 pointHoverRadius: 6,
                                 borderWidth: 2.3,
-                                borderDash: getAnalysisLineDash(entryIndex),
+                                segment: forecastSegments(entry, true),
+                                borderDash: method ? [] : getAnalysisLineDash(entryIndex),
                                 tension: 0,
                                 spanGaps: false
                             };
@@ -10213,7 +10591,8 @@ function createUndoIconButton(profileName) {
                                 pointRadius: 4,
                                 pointHoverRadius: 6,
                                 borderWidth: 2.3,
-                                borderDash: getAnalysisLineDash(entryIndex),
+                                segment: forecastSegments(entry),
+                                borderDash: method ? [] : getAnalysisLineDash(entryIndex),
                                 tension: 0,
                                 spanGaps: false
                             };
@@ -10246,7 +10625,9 @@ function createUndoIconButton(profileName) {
                     label: function(context) {
                         const entryIndex = context.dataset.entryIndex;
                         const disciplineIndex = context.dataIndex;
-                        return `${context.dataset.label}: Platz ${context.parsed.y} · ${cumulativeByEntry[entryIndex][disciplineIndex]} P`;
+                            const delta = disciplineIndex ? ranksByDiscipline[disciplineIndex - 1][entryIndex] - context.parsed.y : 0;
+                            const movement = disciplineIndex ? ' · ' + (delta > 0 ? '▲ ' + delta : delta < 0 ? '▼ ' + -delta : '–') : '';
+                            return context.dataset.label + ': Platz ' + context.parsed.y + movement + ' · ' + cumulativeByEntry[entryIndex][disciplineIndex] + ' P';
                     }
                 };
                 defaults.scales = {
@@ -10287,7 +10668,8 @@ function createUndoIconButton(profileName) {
                                 pointRadius: 4,
                                 pointHoverRadius: 6,
                                 borderWidth: 2.3,
-                                borderDash: getAnalysisLineDash(entryIndex),
+                                segment: forecastSegments(entry),
+                                borderDash: method ? [] : getAnalysisLineDash(entryIndex),
                                 tension: 0,
                                 spanGaps: false
                             };
@@ -10302,7 +10684,7 @@ function createUndoIconButton(profileName) {
             updateResponsiveAppTitles();
         }
 
-        function openRankingResults(rankingName) {
+        function openRankingResults(rankingName, method = null) {
             const ranking = getRankingByName(rankingName);
             if (!ranking) {
                 return;
@@ -10325,7 +10707,7 @@ function createUndoIconButton(profileName) {
             closeNav();
             setActiveSidebarItem('ranking', ranking.name);
 
-            displayRankingResults(ranking);
+            displayRankingResults(ranking, method);
             animateViewEntrance(document.querySelector('.labels-container'));
             restoreViewScrollPosition(currentViewKey);
             updateResponsiveAppTitles();
@@ -10693,15 +11075,187 @@ function createUndoIconButton(profileName) {
             });
         }
 
-        function displayRankingResults(ranking) {
+        const forecastMethods = {
+            last: 'Letzter vollständiger Zehnkampf',
+            best: 'Bester Zehnkampf (10PB)',
+            sb: 'Saisonbestleistungen (SB)',
+            pb: 'Persönliche Bestleistungen (PB)'
+        };
+
+        // Compare only consecutive stages completed by the entire field.
+        function commonStage(entries) {
+            let stage = 0;
+            while (stage < 10 && entries.length && entries.every(e => hasAnalysisPerformance(e.values[stage]))) stage++;
+            return stage;
+        }
+
+        function stageRanks(entries, count) {
+            return buildDescendingRanks(entries.map(e => getTotalPointsFromResults(e.results.slice(0, count))));
+        }
+
+        async function projectEntry(entry, method) {
+            const values = entry.values.slice();
+            const results = entry.results.slice();
+            const projected = Array(10).fill(false);
+            const link = normalizeWorldAthleticsLink(getDisplayedProfile(entry.name)?.worldAthletics);
+            let source = [];
+            let failed = false;
+            if (link && values.some(v => !hasAnalysisPerformance(v))) {
+                if (method === 'pb' || method === 'sb') {
+                    source = getWorldAthleticsBestValues(link, method);
+                } else {
+                    try {
+                        const events = await fetchWorldAthleticsAdultDecathlonCandidates(link.athleteId);
+                        const best = events.sort((a, b) =>
+                            (method === 'best' ? Number(b.mark) - Number(a.mark) : 0)
+                            || Date.parse(b.date) - Date.parse(a.date))[0];
+                        source = best?.componentValues || [];
+                    } catch {
+                        failed = true;
+                    }
+                }
+            }
+            for (let i = 0; i < 10; i++) {
+                if (hasAnalysisPerformance(values[i]) || !source[i]) continue;
+                const type = getDisciplineType(i + 1);
+                const mark = parsePerformanceValue(source[i], type);
+                if (!(mark > 0)) continue;
+                values[i] = source[i];
+                results[i] = String(calculateDecathlonPoints(type, mark, ...getABCValues(i + 1)));
+                projected[i] = true;
+            }
+            const complete = values.every(hasAnalysisPerformance);
+            return { name: entry.name, actual: entry, values, results, projected, failed, complete,
+                totalPoints: complete ? getTotalPointsFromResults(results) : null };
+        }
+
+        async function projectRanking(entries, method, isCurrent) {
+            // Limit parallel WA requests and stop scheduling work after a view change.
+            const output = [];
+            let cursor = 0;
+            async function worker() {
+                while (cursor < entries.length && isCurrent()) {
+                    const index = cursor++;
+                    output[index] = await projectEntry(entries[index], method);
+                }
+            }
+            await Promise.all(Array.from({ length: Math.min(4, entries.length) }, worker));
+            if (!isCurrent()) return [];
+            return output.sort((a, b) => Number(b.complete) - Number(a.complete)
+                || b.totalPoints - a.totalPoints || a.name.localeCompare(b.name, 'de'));
+        }
+
+        function addMovement(place, change, context) {
+            if (change == null) return;
+            const sign = change > 0 ? '▲' : change < 0 ? '▼' : '–';
+            const delta = document.createElement('small');
+            delta.className = 'rank-change ' + (change > 0 ? 'up' : change < 0 ? 'down' : '');
+            delta.textContent = sign + (change ? Math.abs(change) : '');
+            delta.title = context + ' · ' + (change > 0 ? '+' : '') + change;
+            delta.setAttribute('aria-label', delta.title);
+            place.append(delta);
+        }
+
+        function rankLayoutKey() {
+            return 'ranking.layout.' + (matchMedia('(orientation: portrait)').matches ? 'portrait' : 'landscape');
+        }
+
+        function syncRankLayout(view) {
+            const button = view.querySelector('.rank-layout');
+            if (!button) return;
+            const mode = localStorage.getItem(rankLayoutKey()) ||
+                (matchMedia('(orientation: portrait) and (max-width: 760px)').matches ? 'list' : 'table');
+            view.dataset.layout = mode;
+            const isList = mode === 'list';
+            button.textContent = isList ? '▦' : '☷';
+            button.title = isList ? 'Tabelle anzeigen' : 'Liste anzeigen';
+            button.setAttribute('aria-label', button.title);
+        }
+
+        function createRankControls(view, method, onChange) {
+            const controls = document.createElement('div');
+            controls.className = 'rank-controls';
+            controls.innerHTML = '<button type="button">Zwischenstand</button><button type="button">Hochrechnung</button>'
+                + '<button type="button" class="rank-layout"></button><button type="button" class="rank-expand" title="Vollbild" aria-label="Vollbild">⛶</button>';
+            const [live, forecast, layout, expand] = controls.children;
+            live.setAttribute('aria-pressed', String(!method));
+            forecast.setAttribute('aria-pressed', String(!!method));
+            live.onclick = () => { if (method) onChange(null); };
+            forecast.onclick = () => { if (!method) onChange('last'); };
+            layout.onclick = () => {
+                localStorage.setItem(rankLayoutKey(), view.dataset.layout === 'list' ? 'table' : 'list');
+                syncRankLayout(view);
+                updateRankingScrollState(view, view.querySelector('.ranking-scroll'));
+            };
+            expand.onclick = () => {
+                if (document.fullscreenElement === view) document.exitFullscreen();
+                else if (view.classList.contains('expanded')) view.classList.remove('expanded');
+                else if (view.requestFullscreen) view.requestFullscreen().catch(() => view.classList.add('expanded'));
+                else view.classList.add('expanded');
+            };
+            if (method) {
+                const select = document.createElement('select');
+                select.setAttribute('aria-label', 'Grundlage der Hochrechnung');
+                for (const [key, title] of Object.entries(forecastMethods)) select.add(new Option(title, key));
+                select.value = method;
+                select.onchange = () => onChange(select.value);
+                controls.append(select);
+            }
+            view.append(controls);
+            syncRankLayout(view);
+        }
+
+        function appendRankDetails(list, entry, place, behind, lastIndex) {
+            const actual = entry.actual || entry;
+            const details = document.createElement('details');
+            const summary = document.createElement('summary');
+            const label = document.createElement('span');
+            label.textContent = entry.name;
+            const info = document.createElement('small');
+            const last = actual.values.findLastIndex(hasAnalysisPerformance);
+            info.textContent = entry.actual ? 'Aktuell ' + actual.totalPoints + ' P'
+                : last < 0 ? '–' : (last === lastIndex ? '' : getInputName(last + 1) + ' · ')
+                    + actual.values[last] + ' · ' + (actual.results[last] || 0) + ' P';
+            label.append(info);
+            const score = document.createElement('strong');
+            if (entry.projected?.some(Boolean)) score.className = 'estimated';
+            score.textContent = entry.totalPoints == null ? '–' : entry.totalPoints + ' P';
+            const gap = document.createElement('small');
+            gap.textContent = entry.failed ? 'Ladefehler' : entry.complete === false ? 'unvollständig' : behind > 0 ? '−' + behind : '–';
+            score.append(gap);
+            summary.append(place.cloneNode(true), label, score);
+            details.append(summary);
+            details.ontoggle = () => {
+                if (!details.open || details.children.length > 1) return;
+                entry.values.forEach((value, i) => {
+                    const line = document.createElement('div');
+                    if (entry.projected?.[i]) line.className = 'estimated';
+                    for (const text of [getInputName(i + 1), value || '–', hasAnalysisPerformance(value) ? (entry.results[i] || 0) + ' P' : '–']) {
+                        const part = document.createElement('span');
+                        part.textContent = text;
+                        line.append(part);
+                    }
+                    details.append(line);
+                });
+            };
+            list.append(details);
+        }
+
+        async function displayRankingResults(ranking, method = null, reuseView = null) {
             const labelsContainer = document.querySelector('.labels-container');
             destroyAnalysisCharts();
-            labelsContainer.innerHTML = '';
-            const entries = getSortedRankingEntries(ranking);
+            if (!reuseView) labelsContainer.replaceChildren();
+            const actual = getSortedRankingEntries(ranking);
+            let entries = actual;
+            let analysisEntries = method ? [] : actual;
+            const stage = commonStage(actual);
+            const previousHeader = labelsContainer.querySelector('.view-header-row');
+            previousHeader?.remove();
             appendViewHeader(labelsContainer, ranking.name, ranking.type === 'archive' ? null : function() {
                 openRankingWindow(ranking.name);
             }, null, entries.length >= 2 ? function() {
-                openRankingAnalysis(ranking.name);
+                if (analysisEntries.length >= 2) openRankingAnalysis(ranking.name, analysisEntries, method);
+                else showAppToast('Für die Analyse werden zwei vollständige Hochrechnungen benötigt.');
             } : null, [{
                 label: 'Löschen',
                 danger: true,
@@ -10717,8 +11271,50 @@ function createUndoIconButton(profileName) {
                 return;
             }
 
-            const rankingView = document.createElement('div');
-            rankingView.className = 'ranking-view';
+            const rankingView = reuseView || document.createElement('div');
+            rankingView.classList.add('ranking-view');
+            if (!reuseView) labelsContainer.append(rankingView);
+            else {
+                labelsContainer.prepend(labelsContainer.querySelector('.view-header-row'));
+                rankingView.replaceChildren();
+                rankingView.scrollTop = 0;
+            }
+            const refresh = next => displayRankingResults(ranking, next, rankingView);
+            createRankControls(rankingView, method, refresh);
+            const status = document.createElement('div');
+            status.className = 'rank-status';
+            status.setAttribute('role', 'status');
+            rankingView.append(status);
+            if (method) {
+                status.textContent = 'Hochrechnung wird geladen …';
+                const current = () => status.isConnected && currentViewKey === 'ranking:' + ranking.name;
+                entries = await withLoading(status, projectRanking(actual, method, current));
+                if (!current()) return;
+                analysisEntries = entries.filter(e => e.complete);
+                status.replaceChildren();
+                if (entries.some(e => e.failed)) {
+                    const retry = document.createElement('button');
+                    retry.textContent = 'Erneut versuchen';
+                    retry.onclick = () => refresh(method);
+                    status.append(' ', retry);
+                }
+            }
+            const list = document.createElement('div');
+            list.className = 'rank-list';
+            const lastIndex = Math.max(...actual.map(entry => entry.values.findLastIndex(hasAnalysisPerformance)));
+            if (!method) {
+                const heading = document.createElement('div');
+                heading.className = 'rank-list-heading';
+                heading.textContent = lastIndex >= 0 ? getInputName(lastIndex + 1) + ' · Punkte und Abstand' : 'Zwischenstand';
+                list.append(heading);
+            }
+            rankingView.append(list);
+            const ranked = analysisEntries.map(e => e.actual || e);
+            const before = stageRanks(ranked, method ? stage : Math.max(0, stage - 1));
+            const after = method ? buildDescendingRanks(analysisEntries.map(e => e.totalPoints)) : stageRanks(ranked, stage);
+            const showDelta = stage >= (method ? 1 : 2) && ranked.length >= 2;
+            const context = showDelta ? (method ? 'Prognose gegenüber ' : 'Änderung nach ') + getInputName(stage) : '';
+            if (!method && showDelta && lastIndex >= stage) status.append(context);
 
             const scrollWrapper = document.createElement('div');
             scrollWrapper.className = 'ranking-scroll';
@@ -10737,7 +11333,8 @@ function createUndoIconButton(profileName) {
                 return getCumulativePoints(entry.results);
             });
             const cumulativeRanksByIndex = Array.from({ length: 10 }, function(_, disciplineIndex) {
-                return buildDescendingRanks(cumulativePointsByEntry.map(function(cumulativeValues) {
+                return buildDescendingRanks(cumulativePointsByEntry.map(function(cumulativeValues, index) {
+                    if (method && entries[index].values.slice(0, disciplineIndex + 1).some(v => !hasAnalysisPerformance(v))) return -1;
                     return cumulativeValues[disciplineIndex];
                 }));
             });
@@ -10748,7 +11345,7 @@ function createUndoIconButton(profileName) {
 
             const athleteHeader = document.createElement('div');
             athleteHeader.className = 'ranking-cell ranking-athlete';
-            athleteHeader.textContent = '';
+            athleteHeader.textContent = 'Athlet';
             headerRow.appendChild(athleteHeader);
 
             for (let i = 1; i <= 10; i++) {
@@ -10760,7 +11357,7 @@ function createUndoIconButton(profileName) {
 
             const totalHeader = document.createElement('div');
             totalHeader.className = 'ranking-cell ranking-total';
-            totalHeader.textContent = 'Punkte';
+            totalHeader.textContent = method ? 'Prognose' : 'Punkte';
             headerRow.appendChild(totalHeader);
             table.appendChild(headerRow);
 
@@ -10769,25 +11366,38 @@ function createUndoIconButton(profileName) {
                 row.className = 'ranking-row';
 
                 const totalLeader = entries[0].totalPoints;
-                const totalBehind = totalLeader - entry.totalPoints;
+                const totalBehind = entry.totalPoints == null ? null : totalLeader - entry.totalPoints;
 
                 const athleteCell = document.createElement('div');
                 athleteCell.className = 'ranking-cell ranking-athlete';
 
                 const place = document.createElement('div');
                 place.className = 'ranking-place';
-                place.textContent = `${totalRanks[index]}.`;
+                place.textContent = entry.complete === false ? '–' : totalRanks[index] + '.';
+                if (showDelta && entry.complete !== false) addMovement(place, before[index] - after[index], context);
+                appendRankDetails(list, entry, place, totalBehind, lastIndex);
                 athleteCell.appendChild(place);
 
                 const name = document.createElement('div');
                 name.className = 'ranking-name';
                 name.textContent = entry.name;
+                if (method) {
+                    const current = document.createElement('small');
+                    current.textContent = entry.actual.totalPoints + ' P';
+                    name.append(current);
+                }
                 athleteCell.appendChild(name);
                 row.appendChild(athleteCell);
 
                 entry.values.forEach((value, valueIndex) => {
                     const valueCell = document.createElement('div');
                     valueCell.className = 'ranking-cell ranking-value-cell';
+                    if (entry.projected?.[valueIndex]) valueCell.classList.add('estimated');
+                    if (method && !hasAnalysisPerformance(value)) {
+                        valueCell.textContent = '–';
+                        row.append(valueCell);
+                        return;
+                    }
                     const currentPoints = parseInt(entry.results[valueIndex] || '0', 10);
                     const disciplineRank = disciplineRanksByIndex[valueIndex][index];
                     const cumulativePoints = cumulativePointsByEntry[index][valueIndex];
@@ -10841,7 +11451,9 @@ function createUndoIconButton(profileName) {
 
                     const cumulative = document.createElement('div');
                     cumulative.className = 'ranking-subvalue ranking-cumulative';
-                    cumulative.textContent = `${cumulativePoints} P (${cumulativeRank}.)`;
+                    cumulative.textContent = method && entry.values.slice(0, valueIndex + 1).some(v => !hasAnalysisPerformance(v))
+                        ? '–' : cumulativePoints + ' P (' + cumulativeRank + '.)';
+                    if (entry.projected?.slice(0, valueIndex + 1).some(Boolean)) cumulative.classList.add('estimated');
                     valueCell.appendChild(cumulative);
 
                     row.appendChild(valueCell);
@@ -10856,9 +11468,14 @@ function createUndoIconButton(profileName) {
 
                 const totalValue = document.createElement('div');
                 totalValue.className = 'ranking-total-points';
-                totalValue.textContent = `${entry.totalPoints} P`;
+                if (entry.projected?.some(Boolean)) totalValue.classList.add('estimated');
+                totalValue.textContent = entry.totalPoints == null ? '–' : entry.totalPoints + ' P';
                 totalCell.appendChild(totalValue);
-
+                if (entry.complete === false) {
+                    const warning = document.createElement('small');
+                    warning.textContent = entry.failed ? 'Ladefehler' : 'unvollständig';
+                    totalCell.append(warning);
+                }
                 if (totalBehind > 0) {
                     const totalMeta = document.createElement('div');
                     totalMeta.className = 'ranking-total-meta';
@@ -10872,7 +11489,6 @@ function createUndoIconButton(profileName) {
 
             scrollWrapper.appendChild(table);
             rankingView.appendChild(scrollWrapper);
-            labelsContainer.appendChild(rankingView);
             attachRankingScrollEnhancements(rankingView, scrollWrapper);
             animateViewEntrance(rankingView);
         }
@@ -10954,12 +11570,21 @@ function createUndoIconButton(profileName) {
                     <div id="total" class="profile-total-value">${profile.totalPoints} P</div>
                 </div>
             `;
-            contentSurface.appendChild(totalLabel);
+            document.getElementById('scoreDock').replaceChildren(totalLabel);
             updateWorldAthleticsTotalRecordHints(profile);
             updateSingleProfileCumulative(profile.name);
             enhanceViewInputs(contentSurface);
             animateViewEntrance(labelsContainer);
         }
+
+        const scoreAlignment = new ResizeObserver(entries => {
+            for (const { target } of entries) {
+                if (!target.isConnected) continue;
+                const dock = document.getElementById('scoreDock');
+                dock.style.setProperty('--comparison-left', (target.getBoundingClientRect().left - dock.getBoundingClientRect().left) + 'px');
+                dock.style.setProperty('--comparison-width', target.clientWidth + 'px');
+            }
+        });
 
         function displayComparisonProfile(profile) {
             const labelsContainer = document.querySelector('.labels-container');
@@ -11016,6 +11641,8 @@ function createUndoIconButton(profileName) {
             const comparisonList = document.createElement('div');
             comparisonList.className = 'comparison-list';
             contentSurface.appendChild(comparisonList);
+            scoreAlignment.disconnect();
+            scoreAlignment.observe(comparisonList);
 
             for (let i = 0; i < 10; i++) {
                 const inputName = getInputName(i + 1);
@@ -11031,7 +11658,9 @@ function createUndoIconButton(profileName) {
                         <div class="comparison-performance">
                             <input class="inputcomparison comparison-performance-input comparison-input-first" type="text" name="${inputName}_${athlete1}" value="${valueAthlete1}" oninput="calculatePoints('${inputName}_${athlete1}', 'result${i + 1}_${athlete1}', ${getDisciplineType(i + 1)}, ${getABCValues(i + 1, athlete1)});" style="font-size: 22px; font-weight: bold;" placeholder="${getDefaultPlaceholder(i + 1)}">
                         </div>
-                        <div id="result${i + 1}_${athlete1}" class="comparison-points">${pointsAthlete1 !== "" ? pointsAthlete1 : 0} P</div>
+                        <div class="comparison-score">
+                            <div id="result${i + 1}_${athlete1}" class="comparison-points">${pointsAthlete1 !== "" ? pointsAthlete1 : 0} P</div>
+                        </div>
                     </div>
                     <div class="comparison-discipline-center">
                         <div class="comparison-discipline-name">${inputName}</div>
@@ -11040,7 +11669,9 @@ function createUndoIconButton(profileName) {
                         <div class="comparison-performance">
                             <input class="inputcomparison comparison-performance-input comparison-input-second" type="text" name="${inputName}_${athlete2}" value="${valueAthlete2}" oninput="calculatePoints('${inputName}_${athlete2}', 'result${i + 1}_${athlete2}', ${getDisciplineType(i + 1)}, ${getABCValues(i + 1, athlete2)});" style="font-size: 22px; font-weight: bold;" placeholder="${getDefaultPlaceholder(i + 1)}">
                         </div>
-                        <div id="result${i + 1}_${athlete2}" class="comparison-points">${pointsAthlete2 !== "" ? pointsAthlete2 : 0} P</div>
+                        <div class="comparison-score">
+                            <div id="result${i + 1}_${athlete2}" class="comparison-points">${pointsAthlete2 !== "" ? pointsAthlete2 : 0} P</div>
+                        </div>
                     </div>
                 `;
                 comparisonList.appendChild(label);
@@ -11082,7 +11713,7 @@ function createUndoIconButton(profileName) {
                     </div>
                 </div>
             `;
-            contentSurface.appendChild(totalLabel);
+            document.getElementById('scoreDock').replaceChildren(totalLabel);
             updateWorldAthleticsTotalRecordHints(profile);
             enhanceViewInputs(contentSurface);
             updateComparisonRowStates(profile.name);
@@ -11991,6 +12622,65 @@ function createUndoIconButton(profileName) {
             return emptyState;
         }
 
+        function sidebarTarget(item) {
+            return item.dataset.rankingName ? getRankingByName(item.dataset.rankingName)
+                : getDisplayedProfile(item.dataset.profileName);
+        }
+
+        function pinAction(item) {
+            return {
+                label: 'Anheften',
+                className: 'pin-action',
+                handler() {
+                    const target = sidebarTarget(item);
+                    if (!target) return;
+                    target.pinned = !target.pinned;
+                    if (item.dataset.rankingName) saveRankingsToLocalStorage();
+                    else saveProfilesToLocalStorage();
+                    refreshSidebarGroups();
+                }
+            };
+        }
+
+        function refreshSidebarGroups() {
+            for (const id of ['profile', 'comparison', 'ranking']) {
+                const list = document.getElementById(id + 'List');
+                const title = list.previousElementSibling;
+                const items = Array.from(list.children).filter(el => el.classList.contains('sidebar-entry'));
+                const key = 'sidebar.closed.' + id;
+                if (!title.dataset.label) {
+                    title.dataset.label = id === 'profile' ? 'Einzelprofil' : title.textContent;
+                    title.tabIndex = 0;
+                    title.setAttribute('role', 'button');
+                    title.setAttribute('aria-controls', list.id);
+                    title.onclick = () => {
+                        localStorage.setItem(key, String(!list.hidden));
+                        refreshSidebarGroups();
+                    };
+                    title.onkeydown = event => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            title.click();
+                        }
+                    };
+                }
+                list.hidden = localStorage.getItem(key) === 'true';
+                title.setAttribute('aria-expanded', String(!list.hidden));
+                title.textContent = title.dataset.label;
+                const count = document.createElement('span');
+                count.textContent = '(' + items.length + ')';
+                title.append(count);
+                let firstNormal;
+                items.forEach(item => {
+                    const pinned = !!sidebarTarget(item)?.pinned;
+                    item.classList.toggle('pinned', pinned);
+                    item.querySelector('.pin-action').textContent = pinned ? 'Loslösen' : 'Anheften';
+                    if (!pinned && !firstNormal) firstNormal = item;
+                    if (pinned && firstNormal) list.insertBefore(item, firstNormal);
+                });
+            }
+        }
+
         function updateSidebarEmptyStates() {
             const profileList = getProfileListElement();
             const comparisonList = getComparisonListElement();
@@ -12029,6 +12719,7 @@ function createUndoIconButton(profileName) {
                 existingRankingEmpty.remove();
             }
 
+            refreshSidebarGroups();
             renderArchiveSidebar();
         }
 
@@ -12195,6 +12886,7 @@ function createUndoIconButton(profileName) {
 
             const rankingActions = [];
             if (!isArchiveRanking) {
+                rankingActions.push(pinAction(rankingContainer));
                 rankingActions.push({
                     label: 'Bearbeiten',
                     className: 'ranking-edit-button',
@@ -12374,9 +13066,7 @@ function createUndoIconButton(profileName) {
 
                 var label = document.createElement('span');
                 label.textContent = labelText;
-                label.style.overflow = 'hidden';
-                label.style.textOverflow = 'ellipsis';
-                label.style.whiteSpace = 'nowrap';
+                label.style.overflowWrap = 'anywhere';
                 folderButton.appendChild(label);
 
                 folderButton.onclick = onClick;
@@ -12640,10 +13330,15 @@ function createUndoIconButton(profileName) {
             for (let i = 0; i < items.length; i++) {
                 const rect = items[i].getBoundingClientRect();
                 if (clientY < rect.top + (rect.height / 2)) {
-                    return i;
+                    return clampSidebarDrop(items, i);
                 }
             }
-            return items.length;
+            return clampSidebarDrop(items, items.length);
+        }
+
+        function clampSidebarDrop(items, index) {
+            const boundary = items.filter(item => item.classList.contains('pinned')).length;
+            return getDisplayedProfile(draggedProfileName)?.pinned ? Math.min(index, boundary) : Math.max(index, boundary);
         }
 
         function placeDropIndicator(dropIndex, profileList) {
@@ -12764,7 +13459,7 @@ function createUndoIconButton(profileName) {
                         event.preventDefault();
                         return;
                     }
-                    draggedProfileName = profileName;
+                    draggedProfileName = profileContainer.dataset.profileName;
                     profileContainer.classList.add('dragging');
                     event.dataTransfer.effectAllowed = 'move';
                     event.dataTransfer.setData('text/plain', profileName);
@@ -12821,6 +13516,7 @@ function createUndoIconButton(profileName) {
                         }
                     });
                 }
+                profileActions.push(pinAction(profileContainer));
                 profileActions.push({
                     label: 'Löschen',
                     className: 'profile-delete-button',
@@ -12975,12 +13671,8 @@ function createUndoIconButton(profileName) {
 
         window.addEventListener('resize', function() {
             updateInstallHintVisibility();
-            document.querySelectorAll('.comparison-performance.has-record-hint').forEach(function(container) {
-                const input = container.querySelector('.comparison-performance-input');
-                const hint = container.querySelector('.wa-record-hint');
-                positionComparisonRecordHint(input, container, hint);
-            });
             document.querySelectorAll('.ranking-view').forEach(function(rankingView) {
+                syncRankLayout(rankingView);
                 const scrollWrapper = rankingView.querySelector('.ranking-scroll');
                 if (scrollWrapper) {
                     updateRankingScrollState(rankingView, scrollWrapper);
@@ -13090,12 +13782,11 @@ function createUndoIconButton(profileName) {
             dropdownContent.style.width = '100%';
             dropdownContent.style.boxSizing = 'border-box';
             dropdownContent.style.flexDirection = 'column';
-            dropdownContent.style.gap = '12px';
-            dropdownContent.style.padding = '14px';
+            dropdownContent.style.gap = '4px';
+            dropdownContent.style.padding = '6px';
             dropdownContent.style.border = '1px solid rgba(69, 87, 107, 0.18)';
-            dropdownContent.style.borderRadius = '18px';
-            dropdownContent.style.backgroundColor = 'rgba(229, 235, 242, 0.98)';
-            dropdownContent.style.boxShadow = '0 20px 36px rgba(17, 25, 40, 0.18)';
+            dropdownContent.style.borderRadius = 'var(--radius-panel)';
+            dropdownContent.style.backgroundColor = '#f6f8fa';
             dropdownContent.style.zIndex = '5';
             dropdownWrapper.appendChild(dropdownContent);
 
@@ -13105,8 +13796,7 @@ function createUndoIconButton(profileName) {
             selectAllWrapper.style.gap = '10px';
             selectAllWrapper.style.cursor = 'pointer';
             selectAllWrapper.style.padding = '10px 12px';
-            selectAllWrapper.style.borderRadius = '12px';
-            selectAllWrapper.style.backgroundColor = 'rgba(255, 255, 255, 0.6)';
+            selectAllWrapper.style.borderBottom = '1px solid #d5dce1';
 
             var selectAllCheckbox = document.createElement('input');
             selectAllCheckbox.type = 'checkbox';
@@ -13121,11 +13811,7 @@ function createUndoIconButton(profileName) {
             var profileList = document.createElement('div');
             profileList.style.display = 'flex';
             profileList.style.flexDirection = 'column';
-            profileList.style.gap = '6px';
-            profileList.style.padding = '8px';
-            profileList.style.backgroundColor = 'rgba(204, 214, 225, 0.72)';
-            profileList.style.borderRadius = '14px';
-            profileList.style.border = '1px solid rgba(69, 87, 107, 0.14)';
+            profileList.style.gap = '2px';
             profileList.style.maxHeight = '210px';
             profileList.style.overflowY = 'auto';
             dropdownContent.appendChild(profileList);
@@ -13146,8 +13832,7 @@ function createUndoIconButton(profileName) {
                 profileOption.style.gap = '10px';
                 profileOption.style.cursor = 'pointer';
                 profileOption.style.padding = '10px 12px';
-                profileOption.style.borderRadius = '12px';
-                profileOption.style.backgroundColor = 'rgba(255, 255, 255, 0.76)';
+                profileOption.style.borderRadius = 'var(--radius-small)';
                 profileOption.style.color = '#18212c';
 
                 var checkbox = document.createElement('input');
