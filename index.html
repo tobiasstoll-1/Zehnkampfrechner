@@ -20,6 +20,7 @@
             --accent: #8fd0a3;
             --accent-strong: #63a97b;
             --performance-input-width: clamp(110px, 32vw, 128px);
+            --content-inset: 8px;
             --focus-ring: 0 0 0 3px rgba(143, 208, 163, 0.18);
             --motion-standard: 220ms cubic-bezier(0.22, 1, 0.36, 1);
             --motion-entrance: 320ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -61,6 +62,7 @@
         }
 
         .background-dark {
+            margin-inline: 0;
             background-color: var(--page-bg-color);
             background-image: var(--page-bg-image);
             background-repeat: no-repeat;
@@ -72,6 +74,19 @@
             display: flex;
             flex-direction: column;
             color: var(--text-main);
+        }
+
+        /* On the home screen only the tiles scroll, never the page behind a dialog. */
+        html:not(.content-view-active),
+        body.background-dark:not(.content-view-active) {
+            margin-block: 0;
+            min-height: 0;
+            overflow: clip;
+        }
+
+        body:not(.content-view-active) #main {
+            flex: none;
+            padding-top: max(24px, env(safe-area-inset-top, 0px));
         }
 
         .center{
@@ -206,7 +221,7 @@
         }
 
         .home-intro {
-            width: calc(100% - 32px);
+            width: calc(100% - 2 * var(--content-inset));
             max-width: 720px;
             margin: 22px auto 0 auto;
             padding: 0;
@@ -502,7 +517,7 @@
             flex-direction: column;
             align-items: stretch;
             margin-top: 30px;
-            width: calc(100% - 32px);
+            width: calc(100% - 2 * var(--content-inset));
             max-width: 920px;
             margin-left: auto;
             margin-right: auto;
@@ -514,7 +529,7 @@
         }
 
         .labels-container.is-ranking-layout {
-            width: calc(100% - 12px);
+            width: 100%;
             max-width: none;
             padding-bottom: max(110px, env(safe-area-inset-bottom));
         }
@@ -1722,8 +1737,8 @@
         .ranking-view {
             position: relative;
             z-index: 0;
-            width: calc(100% - 32px);
-            margin: 8px 16px 0 16px;
+            width: calc(100% - 2 * var(--content-inset));
+            margin: 8px auto 0;
             color: white;
             font-family: 'Roboto', sans-serif;
         }
@@ -1992,6 +2007,9 @@
             position: relative;
             top: auto;
             z-index: 1;
+            padding-inline: var(--content-inset);
+            background: var(--bar);
+            animation: none;
         }
 
         .view-header-main {
@@ -2106,6 +2124,7 @@
         }
 
         .single-performance-cluster .input {
+            margin-left: 0;
             flex: 0 0 var(--performance-input-width) !important;
             width: var(--performance-input-width) !important;
             box-sizing: border-box;
@@ -2814,16 +2833,6 @@
             box-sizing: border-box;
         }
 
-        .single-profile-surface {
-            width: calc(100% + 24px);
-            margin-left: -12px;
-        }
-
-        .comparison-profile-surface {
-            width: calc(100% + 12px);
-            margin-left: -6px;
-        }
-
         .profile-data-row {
             gap: 10px;
             padding: 8px 0;
@@ -3187,15 +3196,6 @@
             }
         }
 
-        @keyframes modal-backdrop-out {
-            from {
-                opacity: 1;
-            }
-            to {
-                opacity: 0;
-            }
-        }
-
         @keyframes modal-sheet-in {
             from {
                 opacity: 0;
@@ -3204,17 +3204,6 @@
             to {
                 opacity: 1;
                 transform: translateY(0) scale(1);
-            }
-        }
-
-        @keyframes modal-sheet-out {
-            from {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-            to {
-                opacity: 0;
-                transform: translateY(14px) scale(0.99);
             }
         }
 
@@ -3252,11 +3241,6 @@
         }
 
         @media (max-width: 980px) and (orientation: landscape) and (pointer: coarse) {
-            .ranking-view {
-                width: 100%;
-                margin: 6px 0 0 0;
-            }
-
             .ranking-row {
                 grid-template-columns: minmax(72px, 18vw) repeat(10, minmax(48px, calc((69vw - 12px) / 10))) minmax(58px, 14vw);
             }
@@ -3294,9 +3278,6 @@
                 gap: 6px;
             }
 
-            .labels-container.is-ranking-layout {
-                width: calc(100% - 8px);
-            }
         }
 
         @media (max-width: 680px) {
@@ -3306,11 +3287,6 @@
 
             .app-topbar.is-content-view {
                 padding-right: 0;
-            }
-
-            .ranking-view {
-                width: 100%;
-                margin: 6px 0 0 0;
             }
 
             .ranking-row {
@@ -3435,16 +3411,6 @@
                 padding: 12px 14px;
             }
 
-            .single-profile-surface {
-                width: calc(100% + 28px);
-                margin-left: -14px;
-            }
-
-            .comparison-profile-surface {
-                width: calc(100% + 18px);
-                margin-left: -9px;
-            }
-
             .profile-total-label {
                 font-size: 18px;
             }
@@ -3510,15 +3476,6 @@
                 padding-right: 0;
             }
 
-            .home-intro {
-                width: calc(100% - 24px);
-            }
-
-            .ranking-view {
-                width: calc(100% + 2px);
-                margin: 4px -1px 0 -1px;
-            }
-
             .ranking-row {
                 grid-template-columns: minmax(68px, 20vw) repeat(10, minmax(46px, calc((67vw - 8px) / 10))) minmax(56px, 15vw);
             }
@@ -3546,10 +3503,6 @@
 
             .app-topbar-actions {
                 margin-right: 0;
-            }
-
-            .labels-container.is-ranking-layout {
-                width: calc(100% - 4px);
             }
 
             .app-topbar {
@@ -3594,15 +3547,19 @@
                 padding: 12px 10px 14px 10px;
             }
 
-            .single-profile-surface {
-                width: calc(100% + 32px);
-                margin-left: -16px;
-            }
+        }
 
-            .comparison-profile-surface {
-                width: calc(100% + 22px);
-                margin-left: -11px;
+        @media (max-width: 380px) {
+            .profile-data-row {
+                --performance-input-width: clamp(94px, 31vw, 110px);
+                gap: 5px;
             }
+            .profile-data-row .input { padding-inline: 4px; }
+            .profile-data-row > span, .profile-data-row .single-points-value {
+                font-size: clamp(19px, 6vw, 22px) !important;
+            }
+            .single-points-cell, .single-points-value { min-width: 70px; }
+            #main { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 4px; padding-left: 8px; }
         }
 
         @media (max-width: 820px) {
@@ -4438,6 +4395,10 @@
             height: 100dvh;
             margin-block: 0;
         }
+        body.content-view-active:has(.profile-view-surface) #stickyTitleBackdrop {
+            height: max(var(--sticky-title-height), var(--view-header-height));
+            margin-bottom: calc(-1 * max(var(--sticky-title-height), var(--view-header-height)));
+        }
         #scoreDock {
             flex: none;
             background: var(--bar);
@@ -4532,8 +4493,19 @@
         /* One scroll surface for forms, including short landscape viewports. */
         .app-dialog {
             padding: 14px;
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
             height: var(--dialog-height, 100dvh);
             top: var(--dialog-top, 0px) !important;
+            animation: modal-backdrop-in 150ms ease;
+            transition: opacity 120ms ease-out;
+        }
+        .app-dialog[data-closing] {
+            animation: none;
+            opacity: 0;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .app-dialog { animation: none; transition: none; }
         }
         .app-dialog .dialog-body {
             width: min(100%, 480px);
@@ -4713,7 +4685,7 @@
         .ranking-name small { line-height: 1.3; white-space: nowrap; }
         .ranking-table .ranking-row { grid-template-columns: minmax(134px,1.6fr) repeat(10,minmax(88px,1fr)) minmax(104px,1.1fr); }
         @media (max-width: 980px) {
-            .labels-container .ranking-view:not(:fullscreen):not(.expanded) { width: 100%; margin: 6px 0; }
+            .labels-container .ranking-view:not(:fullscreen):not(.expanded) { margin-top: 6px; }
             .ranking-table .ranking-row { grid-template-columns: 116px repeat(10,minmax(66px,1fr)) 88px; }
             .ranking-table .ranking-cell { padding: 5px 3px; min-height: 56px; }
             .ranking-table .ranking-header .ranking-cell { min-height: 36px; font-size: 12px; }
@@ -5755,12 +5727,21 @@
             return activeInput;
         }
 
+        function restoreHomeViewport() {
+            if (currentViewKey !== 'home' || document.querySelector('.app-dialog')) return;
+            const viewport = window.visualViewport;
+            if (viewport && viewport.scale !== 1) return;
+            // Mobile keyboards can pan the viewport again after the dialog is gone.
+            if (window.scrollY || viewport?.offsetTop) window.scrollTo(0, 0);
+        }
+
         function handleAppViewportChange() {
             if (appViewportAnimationFrame) {
                 window.cancelAnimationFrame(appViewportAnimationFrame);
             }
             appViewportAnimationFrame = window.requestAnimationFrame(function() {
                 appViewportAnimationFrame = null;
+                restoreHomeViewport();
                 syncMobileInputViewport();
                 if (activeWorldAthleticsSuggestion
                     && activeWorldAthleticsSuggestion.popover
@@ -6500,22 +6481,25 @@
         }
 
         function closeModal(modal) {
-            if (modal && modal.parentNode) {
-                if (modal.dataset.closing === '1') {
-                    return;
-                }
-                modal.dataset.closing = '1';
-                modal.style.animation = 'modal-backdrop-out 180ms ease forwards';
-                const content = modal.firstElementChild;
-                if (content) {
-                    content.style.animation = 'modal-sheet-out 180ms ease forwards';
-                }
-                window.setTimeout(function() {
-                    if (modal.parentNode) {
-                        modal.parentNode.removeChild(modal);
-                    }
-                }, 180);
+            if (!modal?.isConnected || modal.dataset.closing) return;
+
+            // Freeze the visible bounds before the keyboard starts changing the viewport.
+            const bounds = modal.getBoundingClientRect();
+            modal.style.setProperty('--dialog-height', bounds.height + 'px');
+            modal.style.setProperty('--dialog-top', bounds.top + 'px');
+            modal.dataset.closing = '1';
+            modal.dispatchEvent(new Event('dialogclose'));
+            if (modal.contains(document.activeElement)) document.activeElement.blur();
+            modal.inert = true;
+            const finishClose = () => {
+                modal.remove();
+                restoreHomeViewport();
+            };
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                finishClose();
+                return;
             }
+            window.setTimeout(finishClose, 140);
         }
 
         function animateViewEntrance(element) {
@@ -6814,7 +6798,7 @@
         function fitOpenDialogs() {
             const viewport = window.visualViewport;
             if (!viewport) return;
-            document.querySelectorAll('.app-dialog').forEach(modal => {
+            document.querySelectorAll('.app-dialog:not([data-closing])').forEach(modal => {
                 modal.style.setProperty('--dialog-height', viewport.height + 'px');
                 modal.style.setProperty('--dialog-top', viewport.offsetTop + 'px');
             });
@@ -6837,7 +6821,6 @@
             modal.style.display = 'flex';
             modal.style.justifyContent = 'center';
             modal.style.alignItems = 'center';
-            modal.style.animation = 'modal-backdrop-in 220ms ease forwards';
 
             var content = document.createElement('div');
             content.className = 'dialog-body';
@@ -6849,7 +6832,6 @@
             content.style.flexDirection = 'column';
             content.style.position = 'relative';
             content.style.color = '#1b2633';
-            content.style.animation = 'modal-sheet-in 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards';
 
             var header = document.createElement('div');
             header.style.display = 'flex';
@@ -7679,7 +7661,7 @@ function createUndoIconButton(profileName) {
 
                 editor.appendChild(panel);
                 window.setTimeout(function() {
-                    searchInput.focus();
+                    searchInput.focus({ preventScroll: true });
                     searchInput.select();
                 }, 0);
             }
@@ -8455,7 +8437,7 @@ function createUndoIconButton(profileName) {
                         }
                     }
                 });
-                window.setTimeout(function() { searchInput.focus(); }, 0);
+                window.setTimeout(function() { searchInput.focus({ preventScroll: true }); }, 0);
             }
 
             async function showAthleteDecathlons(athlete) {
@@ -8655,14 +8637,13 @@ function createUndoIconButton(profileName) {
                         importButton.click();
                     }
                 });
-                window.setTimeout(function() { nameInput.focus(); }, 0);
+                window.setTimeout(function() { nameInput.focus({ preventScroll: true }); }, 0);
             }
 
-            modal.addEventListener('transitionend', function() {
-                if (!modal.isConnected) {
-                    clearSearch();
-                }
-            });
+            modal.addEventListener('dialogclose', function() {
+                clearSearch();
+                importStageVersion++;
+            }, { once: true });
             document.body.appendChild(modal);
             renderAthleteSearch();
         }
@@ -8683,6 +8664,7 @@ function createUndoIconButton(profileName) {
             styleModalField(inputField);
             inputSection.appendChild(inputField);
             const worldAthleticsLinkPicker = createWorldAthleticsInlineLinkPicker(inputField);
+            modal.addEventListener('dialogclose', worldAthleticsLinkPicker.destroy, { once: true });
             inputSection.appendChild(worldAthleticsLinkPicker.element);
             content.appendChild(inputSection);
 
@@ -8715,7 +8697,6 @@ function createUndoIconButton(profileName) {
                     createdProfile.worldAthletics = selectedWorldAthleticsLink;
                     saveProfilesToLocalStorage();
                 }
-                worldAthleticsLinkPicker.destroy();
                 closeModal(modal);
                 handleProfileButtonClick(createdProfileName);
                 if (selectedWorldAthleticsLink) {
@@ -8731,7 +8712,7 @@ function createUndoIconButton(profileName) {
             document.body.appendChild(modal);
             bindEnterKeyToOk(modal, okButton);
             setTimeout(function() {
-                inputField.focus();
+                inputField.focus({ preventScroll: true });
                 inputField.select();
             }, 0);
         }
@@ -8928,7 +8909,7 @@ function createUndoIconButton(profileName) {
             document.body.appendChild(modal);
             bindEnterKeyToOk(modal, confirmButton);
             window.setTimeout(function() {
-                input.focus();
+                input.focus({ preventScroll: true });
                 input.select();
             }, 0);
         }
@@ -10708,7 +10689,7 @@ function createUndoIconButton(profileName) {
             setActiveSidebarItem('ranking', ranking.name);
 
             displayRankingResults(ranking, method);
-            animateViewEntrance(document.querySelector('.labels-container'));
+            document.querySelector('.labels-container').style.animation = 'none';
             restoreViewScrollPosition(currentViewKey);
             updateResponsiveAppTitles();
         }
@@ -13926,7 +13907,7 @@ function createUndoIconButton(profileName) {
             };
             content.appendChild(confirmButton);
             document.body.appendChild(modal);
-            rankingNameInput.focus();
+            rankingNameInput.focus({ preventScroll: true });
             bindEnterKeyToOk(modal, confirmButton);
             updateSelectAllState();
             selectAllCheckbox.checked = true;
@@ -14258,7 +14239,7 @@ function createUndoIconButton(profileName) {
             document.body.appendChild(modal);
             bindEnterKeyToOk(modal, okButton);
             setTimeout(function() {
-                inputField.focus();
+                inputField.focus({ preventScroll: true });
                 inputField.select();
             }, 0);
         }
