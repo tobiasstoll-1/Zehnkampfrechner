@@ -2518,54 +2518,54 @@
             grid-column: 1 / -1;
         }
 
-        .wa-projection-section {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-        }
-
-        .wa-projection-label {
-            padding-left: 2px;
-            color: #607080;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 0.02em;
-        }
-
-        .wa-projection-options {
+        .forecast-methods {
             display: grid;
-            grid-auto-flow: column;
-            grid-auto-columns: minmax(0, 1fr);
-            overflow: hidden;
-            width: 100%;
-            border: 1px solid rgba(52, 72, 92, 0.17);
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.42);
+            grid-template-columns: 1.45fr 1fr 1fr 1fr;
+            padding: 3px;
+            gap: 2px;
+            background: var(--surface);
+            border-radius: var(--radius-control);
+            color: var(--text-soft);
         }
-
-        .wa-projection-option {
+        .forecast-methods button {
             min-width: 0;
-            min-height: 40px;
+            min-height: 42px;
+            padding: 5px 2px;
             border: 0;
-            border-left: 1px solid rgba(52, 72, 92, 0.14);
-            padding: 8px 7px;
+            border-radius: var(--radius-small);
+            font-size: clamp(13px, 3.5vw, 15px);
+            font-weight: 600;
             background: transparent;
-            color: #263746;
-            font-size: 13px;
-            font-weight: 700;
+            color: inherit;
             cursor: pointer;
             transition: background-color var(--motion-standard), color var(--motion-standard);
         }
-
-        .wa-projection-option:first-child {
-            border-left: 0;
+        .forecast-methods button:hover { background: var(--surface-soft); }
+        .forecast-methods button[aria-pressed=true] {
+            color: var(--accent);
+            background: rgba(143, 208, 163, .15);
         }
-
-        .wa-projection-option:hover,
-        .wa-projection-option:focus-visible {
-            background: rgba(62, 123, 85, 0.12);
-            color: #244d34;
+        .forecast-methods button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+        .dialog-body .forecast-methods {
+            background: #d7dfe5;
+            color: #344755;
         }
+        .dialog-body .forecast-methods button { border-radius: 5px !important; }
+        .dialog-body .forecast-methods button:hover { background: #ffffff75; }
+        .dialog-body .forecast-methods button[aria-pressed=true] { color: white; background: var(--primary); }
+        .forecast-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; }
+        .forecast-actions button {
+            border: 0;
+            padding: 8px 2px;
+            background: none;
+            color: #326246;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .forecast-actions button + button { color: #53606c; }
+        .forecast-message { font-size: 13px; color: #46596a; }
+        .forecast-message:empty { display: none; }
 
         .wa-decathlon-projection-more {
             align-self: stretch;
@@ -4365,8 +4365,6 @@
         .sidebar-action-menu button { border-radius: var(--radius-badge); }
         .dialog-body .wa-link-summary { border-radius: var(--radius-panel); }
         .dialog-body .wa-link-summary span { white-space: normal; overflow-wrap: anywhere; }
-        .dialog-body .wa-projection-options { border-radius: var(--radius-control); }
-        .dialog-body .wa-projection-options button { border-radius: 0 !important; }
         .dialog-body label { flex-shrink: 0; }
         .dialog-body .wa-search-row { grid-template-columns: minmax(0, 1fr); }
         .dialog-body :is(.profile-import-competition,.wa-search-result) { flex-shrink: 0; }
@@ -4613,89 +4611,27 @@
             cursor: pointer;
             font-size: clamp(12px,3vw,15px);
         }
-        .rank-controls button[aria-pressed] { border-radius: 0; background: transparent; }
-        .rank-controls button[aria-pressed=true] { color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+        .rank-controls > button[aria-pressed] { border-radius: 0; background: transparent; }
+        .rank-controls > button[aria-pressed=true] { color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
         .rank-controls > button:not([aria-pressed]) { font-size: 23px; }
-        .forecast-picker {
-            grid-column: 1 / -1;
-            position: relative;
-            min-width: 0;
-            margin-top: 6px;
-            font-size: clamp(14px, 3vw, 15px);
-            line-height: 1.35;
-            color: var(--text-main);
-        }
-        .forecast-picker[open] { z-index: 12; }
-        .forecast-picker summary, .forecast-picker button {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            min-height: 44px;
-            box-sizing: border-box;
-            padding: 9px 14px;
-            cursor: pointer;
-            text-align: left;
-            overflow-wrap: anywhere;
-        }
-        .forecast-picker summary {
-            list-style: none;
-            border: 1px solid var(--border-soft);
-            border-radius: var(--radius-control);
-            background: var(--surface);
+        .rank-controls .forecast-methods { grid-column: 1 / -1; margin-top: 6px; }
+        .profile-view-surface .is-forecast::placeholder,
+        .profile-view-surface .is-forecast:not(input),
+        #scoreDock .forecast-total {
+            color: #bfd2c9;
+            font-style: italic;
             font-weight: 500;
+            opacity: 1;
         }
-        .forecast-picker summary::-webkit-details-marker { display: none; }
-        .forecast-picker summary svg { flex: none; color: var(--accent); }
-        .forecast-picker summary::after {
-            content: '';
-            flex: none;
-            width: 7px;
-            height: 7px;
-            margin: -4px 2px 0 auto;
-            border: solid var(--text-soft);
-            border-width: 0 2px 2px 0;
-            transform: rotate(45deg);
-            transition: transform var(--motion-standard);
+        #scoreDock .forecast-total {
+            display: block;
+            font-size: 13px;
+            line-height: 1.2;
+            white-space: nowrap;
         }
-        .forecast-picker[open] summary { border-color: var(--accent); }
-        .forecast-picker[open] summary::after { transform: translateY(4px) rotate(225deg); }
-        .forecast-options {
-            position: absolute;
-            inset: calc(100% + 6px) 0 auto;
-            max-height: max(88px, 100dvh - 140px);
-            overflow-y: auto;
-            overscroll-behavior: contain;
-            padding: 5px;
-            border: 1px solid var(--border-mid);
-            border-radius: var(--radius-panel);
-            background: var(--surface);
-            box-shadow: var(--shadow-mid);
-        }
-        .forecast-options button {
-            width: 100%;
-            font: inherit;
-            color: inherit;
-            border: none;
-            border-radius: var(--radius-small);
-            background: transparent;
-        }
-        .forecast-picker summary:hover, .forecast-options button:hover { background: var(--field); }
-        .forecast-options button[aria-current=true] {
-            color: var(--accent);
-            background: rgba(143, 208, 163, 0.12);
-            font-weight: 500;
-        }
-        .forecast-options button[aria-current=true]::after {
-            content: '';
-            flex: none;
-            width: 6px;
-            height: 12px;
-            margin: -3px 4px 0 auto;
-            border: solid currentColor;
-            border-width: 0 2px 2px 0;
-            transform: rotate(45deg);
-        }
-        .forecast-picker :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+        #scoreDock .forecast-total:empty { display: none; }
+        #scoreDock > div:has(.forecast-total:not(:empty)) { min-height: 48px; }
+        #scoreDock .profile-total-summary .forecast-total { text-align: right; }
         .rank-status, .rank-list-heading { text-align: center; color: var(--text-soft); font-size: 13px; margin-bottom: 10px; }
         .rank-status:empty { display: none; }
         .ranking-view[data-layout=list] .ranking-scroll, .ranking-view[data-layout=list]::before,
@@ -4775,7 +4711,7 @@
         }
         @media (max-width: 360px) {
             .rank-controls { grid-template-columns: 1fr 1fr 34px 34px; gap: 2px; }
-            .rank-controls button[aria-pressed] { padding-inline: 1px; }
+            .rank-controls > button[aria-pressed] { padding-inline: 1px; }
         }
     </style>
 </head>
@@ -5705,7 +5641,9 @@
                     hideWorldAthleticsPerformanceSuggestions();
                     refreshVisibleWorldAthleticsIndicator();
                     if (currentViewKey.startsWith('profile:')) {
-                        updateWorldAthleticsTotalRecordHints(getDisplayedProfile(currentViewKey.slice(8)));
+                        const profile = getDisplayedProfile(currentViewKey.slice(8));
+                        updateWorldAthleticsTotalRecordHints(profile);
+                        updateProfileForecasts(profile);
                     }
                 }
 
@@ -5991,85 +5929,6 @@
                 totalPoints += points;
             }
             profile.totalPoints = totalPoints;
-        }
-
-        function fillEmptyProfileValuesFromWorldAthletics(profile, bestType) {
-            const link = normalizeWorldAthleticsLink(profile && profile.worldAthletics);
-            if (!profile || profile.type !== 'single' || !link) {
-                return 0;
-            }
-
-            const bestMap = bestType === 'personal' ? link.personalBests : link.seasonBests;
-            const undoState = cloneProfileState(profile);
-            let filledFields = 0;
-            WORLD_ATHLETICS_CODE_BY_INDEX.forEach(function(code, index) {
-                const entry = bestMap[code];
-                if (entry && entry.value && !String(profile.values[index] || '').trim()) {
-                    profile.values[index] = entry.value;
-                    filledFields += 1;
-                }
-            });
-
-            if (filledFields === 0) {
-                showAppToast('Es gibt keine passenden leeren Felder.');
-                return 0;
-            }
-
-            pushProfileUndoState(profile, undoState);
-            recalculateSingleProfileFromValues(profile);
-            saveProfilesToLocalStorage();
-            const currentTitle = document.querySelector('.center')?.textContent?.trim();
-            if (currentTitle === profile.name) {
-                const contentScrollArea = getContentScrollArea();
-                const scrollPosition = contentScrollArea ? contentScrollArea.scrollTop : 0;
-                displayProfileResults(profile.name);
-                if (contentScrollArea) {
-                    requestAnimationFrame(function() {
-                        contentScrollArea.scrollTop = scrollPosition;
-                    });
-                }
-            }
-
-            showAppToast(`${filledFields} ${filledFields === 1 ? 'Feld wurde' : 'Felder wurden'} mit ${bestType === 'personal' ? 'PB' : 'SB'} gefüllt.`);
-            return filledFields;
-        }
-
-        function fillEmptyProfileValuesFromDecathlon(profile, decathlonValues) {
-            if (!profile || profile.type !== 'single' || !Array.isArray(decathlonValues)) {
-                return 0;
-            }
-
-            const undoState = cloneProfileState(profile);
-            let filledFields = 0;
-            decathlonValues.slice(0, 10).forEach(function(value, index) {
-                if (value && !String(profile.values[index] || '').trim()) {
-                    profile.values[index] = value;
-                    filledFields += 1;
-                }
-            });
-
-            if (filledFields === 0) {
-                showAppToast('Es gibt keine passenden leeren Felder.');
-                return 0;
-            }
-
-            pushProfileUndoState(profile, undoState);
-            recalculateSingleProfileFromValues(profile);
-            saveProfilesToLocalStorage();
-            const currentTitle = document.querySelector('.center')?.textContent?.trim();
-            if (currentTitle === profile.name) {
-                const contentScrollArea = getContentScrollArea();
-                const scrollPosition = contentScrollArea ? contentScrollArea.scrollTop : 0;
-                displayProfileResults(profile.name);
-                if (contentScrollArea) {
-                    requestAnimationFrame(function() {
-                        contentScrollArea.scrollTop = scrollPosition;
-                    });
-                }
-            }
-
-            showAppToast(`${filledFields} ${filledFields === 1 ? 'Feld wurde' : 'Felder wurden'} mit Zehnkampfwerten gefüllt.`);
-            return filledFields;
         }
 
         document.addEventListener('click', function(event) {
@@ -6434,8 +6293,6 @@
                 profile.results[resultIndex] = String(points);
                 profile.values[resultIndex] = normalizedValue;
             }
-            saveProfilesToLocalStorage();
-
             const worldAthleticsSource = getWorldAthleticsSourceProfile(profile, resultIndex);
             const recordHintContainer = inputElement.closest('.single-performance-cluster, .comparison-performance');
             updateWorldAthleticsRecordHint(
@@ -6453,11 +6310,11 @@
                 if (changedAthlete) {
                     calculateTotalPoints(profileName, changedAthlete);
                 }
-                updateComparisonRowStates(profileName);
             } else {
                 // Standardverhalten für nicht-Vergleichsprofile
                 calculateTotalPoints(profileName);
             }
+            saveProfilesToLocalStorage();
         }
 
 
@@ -6489,21 +6346,20 @@
                         setAnimatedText(totalElement, `${totalPoints} P`);
                         pulseSummaryContainer(totalElement.closest('.profile-total-summary'));
                     }
-
-                    updateSingleProfileCumulative(profileName);
                 }
                 updateWorldAthleticsTotalRecordHints(profile);
+                updateProfileForecasts(profile);
             }
         }
 
-        function updateSingleProfileCumulative(profileName) {
+        function updateSingleProfileCumulative(profileName, results) {
             const profile = getDisplayedProfile(profileName);
 
             if (!profile || profile.type !== 'single') {
                 return;
             }
 
-            const cumulativePoints = getCumulativePoints(profile.results.slice(0, 10));
+            const cumulativePoints = getCumulativePoints(results);
             cumulativePoints.forEach(function(points, index) {
                 const cumulativeElement = document.getElementById(`singleCumulative${index + 1}`);
                 if (cumulativeElement) {
@@ -6512,7 +6368,7 @@
             });
         }
 
-        function updateComparisonRowStates(profileName) {
+        function updateComparisonRowStates(profileName, results) {
             const profile = getDisplayedProfile(profileName);
             if (!profile || profile.type !== 'comparison') {
                 return;
@@ -6521,8 +6377,8 @@
             for (let i = 0; i < 10; i++) {
                 const leftColumn = document.getElementById(`comparisonLeftColumn${i + 1}`);
                 const rightColumn = document.getElementById(`comparisonRightColumn${i + 1}`);
-                const leftPoints = parseInt(profile.results[i] || '0', 10);
-                const rightPoints = parseInt(profile.results[i + 10] || '0', 10);
+                const leftPoints = parseInt(results[i] || '0', 10);
+                const rightPoints = parseInt(results[i + 10] || '0', 10);
 
                 if (leftColumn) {
                     leftColumn.classList.remove('is-leading');
@@ -7328,7 +7184,6 @@ function createUndoIconButton(profileName) {
         function createWorldAthleticsLinkEditor(options = {}) {
             const profile = options.profile || null;
             const projectionOnly = options.mode === 'projection';
-            const showProjection = options.showProjection !== false;
             let selectedLink = normalizeWorldAthleticsLink(options.initialLink);
             let searchIsOpen = false;
             let searchTimer = null;
@@ -7380,15 +7235,6 @@ function createUndoIconButton(profileName) {
                 projectionRequestVersion += 1;
             }
 
-            function createProjectionOption(label, onClick) {
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.className = 'wa-projection-option';
-                button.textContent = label;
-                button.onclick = onClick;
-                return button;
-            }
-
             function appendProjectionHeader(titleText, backAction) {
                 const heading = document.createElement('div');
                 heading.className = 'profile-import-heading-row';
@@ -7437,12 +7283,12 @@ function createUndoIconButton(profileName) {
 
                 const actions = document.createElement('div');
                 actions.className = 'profile-import-actions';
-                const applyButton = createPrimaryButton('Leere Felder übernehmen');
+                const applyButton = createPrimaryButton('Für Hochrechnung verwenden');
                 applyButton.onclick = function() {
-                    const filledFields = fillEmptyProfileValuesFromDecathlon(profile, item.values);
-                    if (filledFields > 0) {
-                        renderEditor();
-                    }
+                    setProfileForecast(options.targetProfile, options.athleteIndex, {
+                        method: 'custom', athleteId: selectedLink.athleteId, source: item.values
+                    });
+                    renderEditor();
                 };
                 actions.appendChild(applyButton);
                 editor.appendChild(actions);
@@ -7745,31 +7591,48 @@ function createUndoIconButton(profileName) {
                 }, 0);
             }
 
-            function appendProjectionOptions(currentProfileLink) {
-                const projectionSection = document.createElement('div');
-                projectionSection.className = 'wa-projection-section';
-                const projectionLabel = document.createElement('div');
-                projectionLabel.className = 'wa-projection-label';
-                projectionLabel.textContent = 'Hochrechnung';
-                projectionSection.appendChild(projectionLabel);
-
-                const projectionOptions = document.createElement('div');
-                projectionOptions.className = 'wa-projection-options';
-                if (WORLD_ATHLETICS_CODE_BY_INDEX.some(function(code) { return currentProfileLink.seasonBests[code]; })) {
-                    projectionOptions.appendChild(createProjectionOption('SB', function() {
-                        fillEmptyProfileValuesFromWorldAthletics(profile, 'season');
-                    }));
+            function appendProjectionOptions(link) {
+                const target = options.targetProfile || profile;
+                const index = options.athleteIndex || 0;
+                const current = getProfileForecast(target, index);
+                const picker = createForecastPicker(current?.method, async method => {
+                    const request = ++projectionRequestVersion;
+                    message.textContent = 'Hochrechnung wird geladen …';
+                    const isCurrent = () => request === projectionRequestVersion && picker.isConnected
+                        && !picker.closest('[data-closing]') && currentViewKey === 'profile:' + target.name;
+                    try {
+                        const source = await withLoading(message, getForecastSource(link, method));
+                        if (!isCurrent()) return;
+                        const result = profileForecastEntry(target, index, source);
+                        if (!result.projected.some(Boolean)) {
+                            message.textContent = result.complete ? 'Alle Disziplinen sind bereits ausgefüllt.'
+                                : 'Für die freien Felder sind keine passenden Leistungen verfügbar.';
+                            return;
+                        }
+                        setProfileForecast(target, index, { method, athleteId: link.athleteId, source });
+                        renderEditor();
+                        editor.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
+                    } catch (error) {
+                        if (isCurrent()) message.textContent = 'Daten konnten nicht geladen werden. Bitte erneut versuchen.';
+                    }
+                });
+                const actions = document.createElement('div');
+                actions.className = 'forecast-actions';
+                actions.append(createSecondaryButton('Zehnkampf auswählen', renderDecathlonProjectionList));
+                const clear = createSecondaryButton('Ausschalten', () => {
+                    setProfileForecast(target, index, null);
+                    renderEditor();
+                });
+                if (current) actions.append(clear);
+                const message = document.createElement('div');
+                message.className = 'forecast-message';
+                message.setAttribute('role', 'status');
+                if (current) {
+                    const result = profileForecastEntry(target, index, current.source);
+                    const label = forecastMethods[current.method]?.[0] || 'Zehnkampf';
+                    message.textContent = label + ' · ' + (result.complete ? result.totalPoints + ' P' : 'unvollständig');
                 }
-                if (WORLD_ATHLETICS_CODE_BY_INDEX.some(function(code) { return currentProfileLink.personalBests[code]; })) {
-                    projectionOptions.appendChild(createProjectionOption('PB', function() {
-                        fillEmptyProfileValuesFromWorldAthletics(profile, 'personal');
-                    }));
-                }
-                projectionOptions.appendChild(createProjectionOption('Zehnkampf', function() {
-                    renderDecathlonProjectionList();
-                }));
-                projectionSection.appendChild(projectionOptions);
-                editor.appendChild(projectionSection);
+                editor.append(picker, message, actions);
             }
 
             function renderEditor() {
@@ -7834,9 +7697,6 @@ function createUndoIconButton(profileName) {
                         appendSearchPanel();
                     }
 
-                    if (canUseCurrentData && showProjection) {
-                        appendProjectionOptions(currentProfileLink);
-                    }
                 } else {
                     editor.appendChild(createSecondaryButton('Mit World Athletics verknüpfen', function() {
                         searchIsOpen = !searchIsOpen;
@@ -8854,6 +8714,7 @@ function createUndoIconButton(profileName) {
             return {
                 values: profile.values.slice(),
                 results: profile.results.slice(),
+                forecasts: profileForecasts.get(profile),
                 totalPoints: profile.totalPoints && typeof profile.totalPoints === 'object'
                     ? Object.assign({}, profile.totalPoints)
                     : profile.totalPoints
@@ -8861,6 +8722,8 @@ function createUndoIconButton(profileName) {
         }
 
         function restoreProfileState(profile, state) {
+            if (state.forecasts) profileForecasts.set(profile, state.forecasts);
+            else profileForecasts.delete(profile);
             profile.values = state.values.slice();
             profile.results = state.results.slice();
             profile.totalPoints = state.totalPoints && typeof state.totalPoints === 'object'
@@ -8993,26 +8856,6 @@ function createUndoIconButton(profileName) {
             }, 0);
         }
 
-        function recalculateComparisonProfileFromValues(profile) {
-            const athletes = getComparisonAthletes(profile.name);
-            ensureProfileShape(profile);
-            athletes.forEach(function(athlete, athleteIndex) {
-                let total = 0;
-                for (let disciplineIndex = 0; disciplineIndex < 10; disciplineIndex += 1) {
-                    const valueIndex = athleteIndex * 10 + disciplineIndex;
-                    const disciplineType = getDisciplineType(disciplineIndex + 1);
-                    const performance = parsePerformanceValue(profile.values[valueIndex], disciplineType);
-                    const abcValues = getABCValues(disciplineIndex + 1);
-                    const points = performance == null
-                        ? 0
-                        : calculateDecathlonPoints(disciplineType, performance, abcValues[0], abcValues[1], abcValues[2]);
-                    profile.results[valueIndex] = String(points);
-                    total += points;
-                }
-                profile.totalPoints[athlete] = total;
-            });
-        }
-
         function getWorldAthleticsBestValues(link, type) {
             const bestMap = type === 'pb' ? link.personalBests : link.seasonBests;
             return WORLD_ATHLETICS_CODE_BY_INDEX.map(function(code) {
@@ -9020,291 +8863,104 @@ function createUndoIconButton(profileName) {
             });
         }
 
-        function getRecommendedAdultDecathlons(decathlons) {
-            const currentYear = new Date().getFullYear();
-            const current = decathlons.filter(function(decathlon) {
-                return getWorldAthleticsPerformanceYear(decathlon.date) === currentYear;
-            }).sort(function(left, right) {
-                return new Date(right.date).getTime() - new Date(left.date).getTime();
-            });
-            const older = decathlons.filter(function(decathlon) {
-                return getWorldAthleticsPerformanceYear(decathlon.date) !== currentYear;
-            }).sort(function(left, right) {
-                return Number(right.mark) - Number(left.mark)
-                    || new Date(right.date).getTime() - new Date(left.date).getTime();
-            });
-            return current.concat(older.slice(0, Math.max(0, 5 - current.length)));
+        // Keep forecasts local to this session and separate from saved results.
+        const profileForecasts = new WeakMap();
+
+        function getProfileForecast(profile, index) {
+            const forecast = profileForecasts.get(profile)?.[index];
+            if (!forecast) return null;
+            const link = getWorldAthleticsSourceProfile(profile, index * 10)?.worldAthletics;
+            if (link?.athleteId !== forecast.athleteId) return null;
+            if (forecast.method === 'pb' || forecast.method === 'sb') {
+                return { ...forecast, source: getWorldAthleticsBestValues(link, forecast.method) };
+            }
+            return forecast;
         }
 
-        function fillEmptyComparisonProjectionValues(profile, athleteIndex, values, sourceType) {
-            if (!profile || profile.type !== 'comparison' || !Array.isArray(values)) {
-                return 0;
-            }
-            const undoState = cloneProfileState(profile);
-            let filledFields = 0;
-            values.slice(0, 10).forEach(function(value, disciplineIndex) {
-                const profileIndex = athleteIndex * 10 + disciplineIndex;
-                if (value && !String(profile.values[profileIndex] || '').trim()) {
-                    profile.values[profileIndex] = value;
-                    filledFields += 1;
+        function profileForecastEntry(profile, index, source = getProfileForecast(profile, index)?.source || []) {
+            const start = index * 10;
+            return mergeForecast({
+                values: profile.values.slice(start, start + 10),
+                results: profile.results.slice(start, start + 10)
+            }, source);
+        }
+
+        function setProfileForecast(profile, index, forecast) {
+            pushProfileUndoState(profile);
+            const next = (profileForecasts.get(profile) || []).slice();
+            next[index] = forecast;
+            profileForecasts.set(profile, next);
+            updateProfileForecasts(profile);
+        }
+
+        function updateProfileForecasts(profile) {
+            if (!profile || currentViewKey !== 'profile:' + profile.name) return;
+            const single = profile.type === 'single';
+            const athletes = single ? [profile.name] : getComparisonAthletes(profile.name);
+            const combined = [];
+            athletes.forEach((name, index) => {
+                const forecast = getProfileForecast(profile, index);
+                const entry = profileForecastEntry(profile, index, forecast?.source || []);
+                combined.push(...entry.results);
+                const suffix = single ? '' : '_' + name;
+                let estimated = false;
+                entry.projected.forEach((projected, i) => {
+                    const input = document.getElementsByName(getInputName(i + 1) + suffix)[0];
+                    const points = document.getElementById('result' + (i + 1) + suffix);
+                    if (!input || !points) return;
+                    input.placeholder = projected ? entry.values[i] : getDefaultPlaceholder(i + 1);
+                    input.classList.toggle('is-forecast', projected);
+                    points.classList.toggle('is-forecast', projected);
+                    if (points.textContent !== entry.results[i] + ' P') setAnimatedText(points, entry.results[i] + ' P');
+                    estimated ||= projected;
+                    if (single) document.getElementById('singleCumulative' + (i + 1)).classList.toggle('is-forecast', estimated);
+                });
+                const total = document.getElementById(single ? 'total' : 'totalPoints' + suffix);
+                if (!total) return;
+                const cluster = total.closest('.total-performance-cluster');
+                let note = cluster.parentElement.querySelector('.forecast-total');
+                if (!note && !estimated) return;
+                if (!note) {
+                    note = document.createElement('span');
+                    note.className = 'forecast-total';
+                    note.setAttribute('aria-live', 'polite');
+                    cluster.after(note);
                 }
+                const label = forecastMethods[forecast?.method]?.[0] || 'ZK';
+                const text = estimated ? label + ' · ' + (entry.complete ? entry.totalPoints + ' P' : '–') : '';
+                if (note.textContent !== text) note.textContent = text;
             });
-            if (filledFields === 0) {
-                showAppToast('Es gibt keine passenden leeren Felder.');
-                return 0;
-            }
-
-            pushProfileUndoState(profile, undoState);
-            recalculateComparisonProfileFromValues(profile);
-            saveProfilesToLocalStorage();
-            rerenderCurrentProfile(profile.name);
-            const sourceLabel = sourceType === 'personal'
-                ? 'PB'
-                : sourceType === 'season'
-                    ? 'SB'
-                    : 'Zehnkampfwerten';
-            showAppToast(`${filledFields} ${filledFields === 1 ? 'Feld wurde' : 'Felder wurden'} mit ${sourceLabel} gefüllt.`);
-            return filledFields;
+            if (single) updateSingleProfileCumulative(profile.name, combined);
+            else updateComparisonRowStates(profile.name, combined);
         }
 
-        function openSingleProfileProjectionWindow(profileName) {
-            const profile = profiles.find(function(candidate) {
-                return candidate.name === profileName && candidate.type === 'single';
-            });
-            const link = normalizeWorldAthleticsLink(profile && profile.worldAthletics);
-            if (!profile || !link) {
-                showAppToast('Für die Hochrechnung muss das Profil verknüpft sein.');
-                return;
-            }
-
-            const modalParts = createUnifiedModal('Hochrechnung', 'min(92vw, 520px)');
-            const projectionEditor = createWorldAthleticsLinkEditor({
-                profile: profile,
-                initialLink: link,
-                mode: 'projection'
-            });
-            modalParts.content.appendChild(projectionEditor.element);
-            document.body.appendChild(modalParts.modal);
-        }
-
-        function openComparisonProjectionWindow(profileName) {
-            const comparisonProfile = profiles.find(function(profile) {
-                return profile.name === profileName && profile.type === 'comparison';
-            });
-            if (!comparisonProfile) {
-                return;
-            }
-
-            const athletes = getComparisonAthletes(profileName);
-            const sourceProfiles = athletes.map(function(athlete) {
-                return profiles.find(function(profile) {
-                    return profile.type === 'single' && profile.name === athlete;
-                }) || null;
-            });
-            if (!sourceProfiles.some(function(profile) {
-                return normalizeWorldAthleticsLink(profile && profile.worldAthletics);
-            })) {
-                showAppToast('Für die Hochrechnung muss mindestens ein Athlet verknüpft sein.');
-                return;
-            }
-
-            const modalParts = createUnifiedModal('Hochrechnung', 'min(92vw, 560px)');
-            const modal = modalParts.modal;
-            const content = modalParts.content;
-
-            sourceProfiles.forEach(function(sourceProfile, athleteIndex) {
-                const athleteSection = document.createElement('section');
-                athleteSection.className = 'comparison-projection-athlete';
-
-                const athleteName = document.createElement('div');
-                athleteName.className = 'comparison-projection-athlete-name';
-                athleteName.textContent = athletes[athleteIndex];
-                athleteSection.appendChild(athleteName);
-
-                const editor = document.createElement('div');
-                athleteSection.appendChild(editor);
-                content.appendChild(athleteSection);
-
-                const link = normalizeWorldAthleticsLink(sourceProfile && sourceProfile.worldAthletics);
-
-                function createProjectionOption(label, onClick) {
-                    const button = document.createElement('button');
-                    button.type = 'button';
-                    button.className = 'wa-projection-option';
-                    button.textContent = label;
-                    button.onclick = onClick;
-                    return button;
-                }
-
-                function appendProjectionHeader(titleText, backAction) {
+        function openProfileProjectionWindow(profileName) {
+            const profile = getDisplayedProfile(profileName);
+            if (!profile) return;
+            const comparison = profile.type === 'comparison';
+            const athletes = comparison ? getComparisonAthletes(profileName) : [profileName];
+            const { modal, content } = createUnifiedModal('Hochrechnung', 'min(92vw, 560px)');
+            athletes.forEach((name, index) => {
+                const source = getWorldAthleticsSourceProfile(profile, index * 10);
+                const section = document.createElement('section');
+                if (comparison) {
+                    section.className = 'comparison-projection-athlete';
                     const heading = document.createElement('div');
-                    heading.className = 'profile-import-heading-row';
-
-                    const backButton = document.createElement('button');
-                    backButton.type = 'button';
-                    backButton.className = 'profile-import-back';
-                    backButton.textContent = '‹';
-                    backButton.setAttribute('aria-label', 'Zurück');
-                    backButton.onclick = backAction;
-                    heading.appendChild(backButton);
-
-                    const title = document.createElement('p');
-                    title.className = 'profile-import-stage-title';
-                    title.textContent = titleText;
-                    heading.appendChild(title);
-                    editor.appendChild(heading);
+                    heading.className = 'comparison-projection-athlete-name';
+                    heading.textContent = name;
+                    section.append(heading);
                 }
-
-                function renderOptions() {
-                    editor.innerHTML = '';
-                    if (!link) {
-                        const status = document.createElement('div');
-                        status.className = 'wa-search-status';
-                        status.textContent = 'Nicht mit World Athletics verknüpft.';
-                        editor.appendChild(status);
-                        return;
-                    }
-
-                    const projectionSection = document.createElement('div');
-                    projectionSection.className = 'wa-projection-section';
-                    const projectionLabel = document.createElement('div');
-                    projectionLabel.className = 'wa-projection-label';
-                    projectionLabel.textContent = 'Hochrechnung';
-                    projectionSection.appendChild(projectionLabel);
-
-                    const projectionOptions = document.createElement('div');
-                    projectionOptions.className = 'wa-projection-options';
-                    if (WORLD_ATHLETICS_CODE_BY_INDEX.some(function(code) { return link.seasonBests[code]; })) {
-                        projectionOptions.appendChild(createProjectionOption('SB', function() {
-                            fillEmptyComparisonProjectionValues(
-                                comparisonProfile,
-                                athleteIndex,
-                                getWorldAthleticsBestValues(link, 'sb'),
-                                'season'
-                            );
-                        }));
-                    }
-                    if (WORLD_ATHLETICS_CODE_BY_INDEX.some(function(code) { return link.personalBests[code]; })) {
-                        projectionOptions.appendChild(createProjectionOption('PB', function() {
-                            fillEmptyComparisonProjectionValues(
-                                comparisonProfile,
-                                athleteIndex,
-                                getWorldAthleticsBestValues(link, 'pb'),
-                                'personal'
-                            );
-                        }));
-                    }
-                    projectionOptions.appendChild(createProjectionOption('Zehnkampf', renderDecathlonList));
-                    projectionSection.appendChild(projectionOptions);
-                    editor.appendChild(projectionSection);
-                }
-
-                function renderDecathlonPreview(decathlon) {
-                    editor.innerHTML = '';
-                    appendProjectionHeader('Zehnkampf übernehmen', renderDecathlonList);
-
-                    const selectedCompetition = document.createElement('div');
-                    selectedCompetition.className = 'profile-import-selected';
-                    const competitionLabel = document.createElement('strong');
-                    competitionLabel.textContent = `${decathlon.competition || 'Zehnkampf'} · ${formatWorldAthleticsCompetitionDate(decathlon.date)}`;
-                    selectedCompetition.appendChild(competitionLabel);
-                    editor.appendChild(selectedCompetition);
-
-                    const disciplineLabels = ['100 m', 'Weitsprung', 'Kugelstoß', 'Hochsprung', '400 m', '110 m Hürden', 'Diskuswurf', 'Stabhochsprung', 'Speerwurf', '1500 m'];
-                    const preview = document.createElement('div');
-                    preview.className = 'profile-import-preview';
-                    decathlon.componentValues.forEach(function(value, disciplineIndex) {
-                        const item = document.createElement('div');
-                        item.className = 'profile-import-preview-item';
-                        const label = document.createElement('span');
-                        label.textContent = disciplineLabels[disciplineIndex];
-                        item.appendChild(label);
-                        const mark = document.createElement('strong');
-                        mark.textContent = value;
-                        item.appendChild(mark);
-                        preview.appendChild(item);
-                    });
-                    editor.appendChild(preview);
-
-                    const actions = document.createElement('div');
-                    actions.className = 'profile-import-actions';
-                    const applyButton = createPrimaryButton('Leere Felder übernehmen');
-                    applyButton.onclick = function() {
-                        const filledFields = fillEmptyComparisonProjectionValues(
-                            comparisonProfile,
-                            athleteIndex,
-                            decathlon.componentValues,
-                            'decathlon'
-                        );
-                        if (filledFields > 0) {
-                            renderOptions();
-                        }
-                    };
-                    actions.appendChild(applyButton);
-                    editor.appendChild(actions);
-                }
-
-                async function renderDecathlonList() {
-                    editor.innerHTML = '';
-                    appendProjectionHeader('Zehnkampf auswählen', renderOptions);
-                    const status = document.createElement('div');
-                    status.className = 'wa-search-status';
-                    status.textContent = 'Vollständige Zehnkämpfe werden geprüft ...';
-                    editor.appendChild(status);
-
-                    try {
-                        const decathlons = getRecommendedAdultDecathlons(
-                            await withLoading(status, fetchWorldAthleticsAdultDecathlonCandidates(link.athleteId))
-                        );
-                        editor.innerHTML = '';
-                        appendProjectionHeader('Zehnkampf auswählen', renderOptions);
-                        const resultStatus = document.createElement('div');
-                        resultStatus.className = 'wa-search-status';
-                        resultStatus.textContent = decathlons.length > 0
-                            ? `${decathlons.length} vollständige Zehnkämpfe verfügbar.`
-                            : 'Keine vollständigen Erwachsenen-Zehnkämpfe gefunden.';
-                        editor.appendChild(resultStatus);
-
-                        const list = document.createElement('div');
-                        list.className = 'profile-import-competition-list';
-                        decathlons.forEach(function(decathlon) {
-                            const button = document.createElement('button');
-                            button.type = 'button';
-                            button.className = 'profile-import-competition';
-
-                            const name = document.createElement('span');
-                            name.className = 'profile-import-competition-name';
-                            name.textContent = decathlon.competition || 'Zehnkampf';
-                            button.appendChild(name);
-
-                            const points = document.createElement('span');
-                            points.className = 'profile-import-competition-points';
-                            points.textContent = `${decathlon.mark} Pkt.`;
-                            button.appendChild(points);
-
-                            const meta = document.createElement('span');
-                            meta.className = 'profile-import-competition-meta';
-                            const location = getWorldAthleticsLocationLabel(decathlon.location);
-                            meta.textContent = [formatWorldAthleticsCompetitionDate(decathlon.date), location]
-                                .filter(Boolean)
-                                .join(' · ');
-                            button.appendChild(meta);
-                            button.onclick = function() {
-                                renderDecathlonPreview(decathlon);
-                            };
-                            list.appendChild(button);
-                        });
-                        editor.appendChild(list);
-                    } catch (error) {
-                        status.textContent = 'Die Zehnkämpfe konnten derzeit nicht geladen werden.';
-                        console.error('Hochrechnungen konnten nicht geladen werden:', error);
-                    }
-                }
-
-                renderOptions();
+                const editor = createWorldAthleticsLinkEditor({
+                    profile: source,
+                    initialLink: source?.worldAthletics,
+                    targetProfile: profile,
+                    athleteIndex: index,
+                    mode: 'projection'
+                });
+                section.append(editor.element);
+                content.append(section);
             });
-
-            document.body.appendChild(modal);
+            document.body.append(modal);
         }
 
         function saveRankingsToLocalStorage() {
@@ -9738,7 +9394,7 @@ function createUndoIconButton(profileName) {
         });
 
         document.addEventListener('click', function(event) {
-            document.querySelectorAll('.analysis-athlete-select[open], .forecast-picker[open]').forEach(function(details) {
+            document.querySelectorAll('.analysis-athlete-select[open]').forEach(function(details) {
                 if (!details.contains(event.target)) {
                     details.open = false;
                 }
@@ -9928,10 +9584,18 @@ function createUndoIconButton(profileName) {
             const athletes = getComparisonAthletes(profile.name);
             const athlete1 = athletes[0];
             const athlete2 = athletes[1];
-            const values1 = profile.values.slice(0, 10);
-            const values2 = profile.values.slice(10, 20);
-            const results1 = profile.results.slice(0, 10);
-            const results2 = profile.results.slice(10, 20);
+            const left = profileForecastEntry(profile, 0);
+            const right = profileForecastEntry(profile, 1);
+            const { values: values1, results: results1 } = left;
+            const { values: values2, results: results2 } = right;
+            const projected = left.projected.some(Boolean) || right.projected.some(Boolean);
+            const incomplete = projected && (!left.complete || !right.complete);
+            function projectionSegments(flags, offset = 0) {
+                const first = flags.indexOf(true);
+                if (first < 0) return undefined;
+                return { borderDash: segment => segment.p1DataIndex >= first + offset ? [6, 4] : [] };
+            }
+            const gapSegments = projectionSegments(left.projected.map((flag, i) => flag || right.projected[i]));
             const total1 = getTotalPointsFromResults(results1);
             const total2 = getTotalPointsFromResults(results2);
             let wins1 = 0;
@@ -9954,23 +9618,23 @@ function createUndoIconButton(profileName) {
             summary.className = 'analysis-summary-grid';
             appendAnalysisSummaryCard(summary, {
                 name: athlete1,
-                value: `${total1} P`,
-                meta: `${wins1} Disziplin${wins1 === 1 ? '' : 'en'} gewonnen`
+                value: projected && !left.complete ? '–' : `${total1} P`,
+                meta: left.projected.some(Boolean) ? 'Hochrechnung' : `${wins1} Disziplin${wins1 === 1 ? '' : 'en'} gewonnen`
             });
 
             const pointDifference = Math.abs(total1 - total2);
             const leaderName = total1 === total2 ? '' : (total1 > total2 ? athlete1 : athlete2);
             appendAnalysisSummaryCard(summary, {
-                name: total1 === total2 ? 'Gleichstand' : leaderName,
-                value: total1 === total2 ? '0 P' : `+${pointDifference} P`,
+                name: incomplete ? 'Unvollständig' : total1 === total2 ? 'Gleichstand' : leaderName,
+                value: incomplete ? '–' : total1 === total2 ? '0 P' : `+${pointDifference} P`,
                 meta: '',
                 center: true
             });
 
             appendAnalysisSummaryCard(summary, {
                 name: athlete2,
-                value: `${total2} P`,
-                meta: `${wins2} Disziplin${wins2 === 1 ? '' : 'en'} gewonnen`,
+                value: projected && !right.complete ? '–' : `${total2} P`,
+                meta: right.projected.some(Boolean) ? 'Hochrechnung' : `${wins2} Disziplin${wins2 === 1 ? '' : 'en'} gewonnen`,
                 right: true
             });
             const chartHost = document.createElement('div');
@@ -10040,6 +9704,7 @@ function createUndoIconButton(profileName) {
                                     data: cumulative1.slice(0, visibleDisciplineCount).map(function(score, index) {
                                         return score === null || leaders[index] === null ? null : score - leaders[index];
                                     }),
+                                    segment: gapSegments,
                                     analysisBaseColor: ANALYSIS_COLORS[0],
                                     borderColor: ANALYSIS_COLORS[0],
                                     backgroundColor: ANALYSIS_COLORS[0],
@@ -10056,6 +9721,7 @@ function createUndoIconButton(profileName) {
                                     data: cumulative2.slice(0, visibleDisciplineCount).map(function(score, index) {
                                         return score === null || leaders[index] === null ? null : score - leaders[index];
                                     }),
+                                    segment: gapSegments,
                                     analysisBaseColor: ANALYSIS_COLORS[1],
                                     borderColor: ANALYSIS_COLORS[1],
                                     backgroundColor: ANALYSIS_COLORS[1],
@@ -10115,7 +9781,7 @@ function createUndoIconButton(profileName) {
                                     label: athlete1,
                                     data: points1,
                                     performances: values1.slice(0, visibleDisciplineCount),
-                                    backgroundColor: analysisColorWithAlpha(ANALYSIS_COLORS[0], 0.78),
+                                    backgroundColor: points1.map((_, i) => analysisColorWithAlpha(ANALYSIS_COLORS[0], left.projected[i] ? 0.35 : 0.78)),
                                     borderColor: ANALYSIS_COLORS[0],
                                     borderWidth: 1,
                                     borderRadius: 5
@@ -10124,7 +9790,7 @@ function createUndoIconButton(profileName) {
                                     label: athlete2,
                                     data: points2,
                                     performances: values2.slice(0, visibleDisciplineCount),
-                                    backgroundColor: analysisColorWithAlpha(ANALYSIS_COLORS[1], 0.78),
+                                    backgroundColor: points2.map((_, i) => analysisColorWithAlpha(ANALYSIS_COLORS[1], right.projected[i] ? 0.35 : 0.78)),
                                     borderColor: ANALYSIS_COLORS[1],
                                     borderWidth: 1,
                                     borderRadius: 5
@@ -10176,6 +9842,7 @@ function createUndoIconButton(profileName) {
                                 data: getAnalysisCumulativeSeries(results1, values1, true).slice(0, visibleDisciplineCount + 1),
                                 performances: values1.slice(0, visibleDisciplineCount),
                                 disciplinePoints: results1.slice(0, visibleDisciplineCount),
+                                segment: projectionSegments(left.projected, 1),
                                 analysisBaseColor: ANALYSIS_COLORS[0],
                                 borderColor: ANALYSIS_COLORS[0],
                                 backgroundColor: ANALYSIS_COLORS[0],
@@ -10193,6 +9860,7 @@ function createUndoIconButton(profileName) {
                                 data: getAnalysisCumulativeSeries(results2, values2, true).slice(0, visibleDisciplineCount + 1),
                                 performances: values2.slice(0, visibleDisciplineCount),
                                 disciplinePoints: results2.slice(0, visibleDisciplineCount),
+                                segment: projectionSegments(right.projected, 1),
                                 analysisBaseColor: ANALYSIS_COLORS[1],
                                 borderColor: ANALYSIS_COLORS[1],
                                 backgroundColor: ANALYSIS_COLORS[1],
@@ -10744,7 +10412,7 @@ function createUndoIconButton(profileName) {
             updateResponsiveAppTitles();
         }
 
-        function openRankingResults(rankingName, method = null) {
+        function openRankingResults(rankingName, method) {
             const ranking = getRankingByName(rankingName);
             if (!ranking) {
                 return;
@@ -10767,7 +10435,7 @@ function createUndoIconButton(profileName) {
             closeNav();
             setActiveSidebarItem('ranking', ranking.name);
 
-            displayRankingResults(ranking, method);
+            displayRankingResults(ranking, method === undefined ? rankingForecasts.get(ranking) : method);
             document.querySelector('.labels-container').style.animation = 'none';
             restoreViewScrollPosition(currentViewKey);
             updateResponsiveAppTitles();
@@ -11136,11 +10804,12 @@ function createUndoIconButton(profileName) {
         }
 
         const forecastMethods = {
-            last: 'Letzter vollständiger Zehnkampf',
-            best: 'Bester Zehnkampf (10PB)',
-            sb: 'Saisonbestleistungen (SB)',
-            pb: 'Persönliche Bestleistungen (PB)'
+            last: ['Letzter ZK', 'Letzter vollständiger Zehnkampf'],
+            best: ['10PB', 'Bester Zehnkampf (10PB)'],
+            sb: ['SB', 'Saisonbestleistungen (SB)'],
+            pb: ['PB', 'Persönliche Bestleistungen (PB)']
         };
+        const rankingForecasts = new WeakMap();
 
         // Compare only consecutive stages completed by the entire field.
         function commonStage(entries) {
@@ -11153,28 +10822,22 @@ function createUndoIconButton(profileName) {
             return buildDescendingRanks(entries.map(e => getTotalPointsFromResults(e.results.slice(0, count))));
         }
 
-        async function projectEntry(entry, method) {
+        async function getForecastSource(link, method) {
+            if (method === 'pb' || method === 'sb') return getWorldAthleticsBestValues(link, method);
+            const events = await fetchWorldAthleticsAdultDecathlonCandidates(link.athleteId);
+            const selected = events.reduce((best, event) => {
+                if (!best) return event;
+                const difference = method === 'best' ? Number(event.mark) - Number(best.mark) : 0;
+                return (difference || Date.parse(event.date) - Date.parse(best.date)) > 0 ? event : best;
+            }, null);
+            return selected?.componentValues || [];
+        }
+
+        // Always start from the real marks, never from a previous projection.
+        function mergeForecast(entry, source) {
             const values = entry.values.slice();
             const results = entry.results.slice();
             const projected = Array(10).fill(false);
-            const link = normalizeWorldAthleticsLink(getDisplayedProfile(entry.name)?.worldAthletics);
-            let source = [];
-            let failed = false;
-            if (link && values.some(v => !hasAnalysisPerformance(v))) {
-                if (method === 'pb' || method === 'sb') {
-                    source = getWorldAthleticsBestValues(link, method);
-                } else {
-                    try {
-                        const events = await fetchWorldAthleticsAdultDecathlonCandidates(link.athleteId);
-                        const best = events.sort((a, b) =>
-                            (method === 'best' ? Number(b.mark) - Number(a.mark) : 0)
-                            || Date.parse(b.date) - Date.parse(a.date))[0];
-                        source = best?.componentValues || [];
-                    } catch {
-                        failed = true;
-                    }
-                }
-            }
             for (let i = 0; i < 10; i++) {
                 if (hasAnalysisPerformance(values[i]) || !source[i]) continue;
                 const type = getDisciplineType(i + 1);
@@ -11185,8 +10848,18 @@ function createUndoIconButton(profileName) {
                 projected[i] = true;
             }
             const complete = values.every(hasAnalysisPerformance);
-            return { name: entry.name, actual: entry, values, results, projected, failed, complete,
+            return { name: entry.name, actual: entry, values, results, projected, complete,
                 totalPoints: complete ? getTotalPointsFromResults(results) : null };
+        }
+
+        async function projectEntry(entry, method) {
+            const link = normalizeWorldAthleticsLink(getDisplayedProfile(entry.name)?.worldAthletics);
+            if (!link || entry.values.every(hasAnalysisPerformance)) return mergeForecast(entry, []);
+            try {
+                return mergeForecast(entry, await getForecastSource(link, method));
+            } catch {
+                return { ...mergeForecast(entry, []), failed: true };
+            }
         }
 
         async function projectRanking(entries, method, isCurrent) {
@@ -11233,52 +10906,22 @@ function createUndoIconButton(profileName) {
         }
 
         function createForecastPicker(method, onChange) {
-            const picker = document.createElement('details');
-            picker.className = 'forecast-picker';
-            const trigger = document.createElement('summary');
-            trigger.setAttribute('aria-label', 'Grundlage der Hochrechnung: ' + forecastMethods[method]);
-            trigger.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">'
-                + '<path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>';
-            trigger.append(forecastMethods[method]);
-            const options = document.createElement('div');
-            options.className = 'forecast-options';
-            picker.append(trigger, options);
-            for (const [key, title] of Object.entries(forecastMethods)) {
+            const picker = document.createElement('div');
+            picker.className = 'forecast-methods';
+            picker.setAttribute('role', 'group');
+            picker.setAttribute('aria-label', 'Grundlage der Hochrechnung');
+            for (const [key, [shortLabel, label]] of Object.entries(forecastMethods)) {
                 const button = document.createElement('button');
                 button.type = 'button';
-                button.textContent = title;
-                button.setAttribute('aria-current', String(key === method));
+                button.textContent = shortLabel;
+                button.title = label;
+                button.setAttribute('aria-label', label);
+                button.setAttribute('aria-pressed', String(key === method));
                 button.onclick = () => {
-                    picker.open = false;
                     if (key !== method) onChange(key);
-                    // A change rebuilds the ranking controls, including this trigger.
-                    document.querySelector('.forecast-picker summary')?.focus({ preventScroll: true });
                 };
-                options.append(button);
+                picker.append(button);
             }
-            picker.ontoggle = () => {
-                if (picker.open) options.scrollIntoView({ block: 'nearest' });
-            };
-            picker.onfocusout = event => {
-                if (event.relatedTarget && !picker.contains(event.relatedTarget)) picker.open = false;
-            };
-            picker.onkeydown = event => {
-                if (event.key === 'Escape' && picker.open) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    picker.open = false;
-                    trigger.focus();
-                    return;
-                }
-                if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-                event.preventDefault();
-                picker.open = true;
-                const down = event.key === 'ArrowDown';
-                const next = down ? event.target.nextElementSibling : event.target.previousElementSibling;
-                const target = event.target === trigger ? options.querySelector('[aria-current=true]')
-                    : next || (down ? options.firstElementChild : options.lastElementChild);
-                target.focus();
-            };
             return picker;
         }
 
@@ -11303,7 +10946,10 @@ function createUndoIconButton(profileName) {
                 else if (view.requestFullscreen) view.requestFullscreen().catch(() => view.classList.add('expanded'));
                 else view.classList.add('expanded');
             };
-            if (method) controls.append(createForecastPicker(method, onChange));
+            if (method) controls.append(createForecastPicker(method, next => {
+                onChange(next);
+                view.querySelector('.forecast-methods [aria-pressed=true]')?.focus({ preventScroll: true });
+            }));
             view.append(controls);
             syncRankLayout(view);
         }
@@ -11345,6 +10991,8 @@ function createUndoIconButton(profileName) {
         }
 
         async function displayRankingResults(ranking, method = null, reuseView = null) {
+            if (method) rankingForecasts.set(ranking, method);
+            else rankingForecasts.delete(ranking);
             const labelsContainer = document.querySelector('.labels-container');
             destroyAnalysisCharts();
             if (!reuseView) labelsContainer.replaceChildren();
@@ -11603,7 +11251,7 @@ function createUndoIconButton(profileName) {
                 {
                     label: 'Hochrechnung',
                     disabled: !normalizeWorldAthleticsLink(profile.worldAthletics),
-                    handler: function() { openSingleProfileProjectionWindow(profile.name); }
+                    handler: function() { openProfileProjectionWindow(profile.name); }
                 },
                 { label: 'Duplizieren', handler: function() { openProfileDuplicateWindow(profile.name); } }
             ];
@@ -11668,14 +11316,16 @@ function createUndoIconButton(profileName) {
             totalLabel.className = 'label profile-total-summary';
             totalLabel.innerHTML = `
                 <span class="profile-total-label">Gesamtpunktzahl</span>
-                <div class="total-performance-cluster">
-                    <span class="wa-record-hint-slot wa-total-record-hint-slot" aria-live="polite"></span>
-                    <div id="total" class="profile-total-value">${profile.totalPoints} P</div>
+                <div>
+                    <div class="total-performance-cluster">
+                        <span class="wa-record-hint-slot wa-total-record-hint-slot" aria-live="polite"></span>
+                        <div id="total" class="profile-total-value">${profile.totalPoints} P</div>
+                    </div>
                 </div>
             `;
             document.getElementById('scoreDock').replaceChildren(totalLabel);
             updateWorldAthleticsTotalRecordHints(profile);
-            updateSingleProfileCumulative(profile.name);
+            updateProfileForecasts(profile);
             enhanceViewInputs(contentSurface);
             animateViewEntrance(labelsContainer);
         }
@@ -11729,7 +11379,7 @@ function createUndoIconButton(profileName) {
                     disabled: ![athlete1Profile, athlete2Profile].some(function(sourceProfile) {
                         return normalizeWorldAthleticsLink(sourceProfile && sourceProfile.worldAthletics);
                     }),
-                    handler: function() { openComparisonProjectionWindow(profile.name); }
+                    handler: function() { openProfileProjectionWindow(profile.name); }
                 },
                 {
                     label: 'Löschen',
@@ -11819,7 +11469,7 @@ function createUndoIconButton(profileName) {
             document.getElementById('scoreDock').replaceChildren(totalLabel);
             updateWorldAthleticsTotalRecordHints(profile);
             enhanceViewInputs(contentSurface);
-            updateComparisonRowStates(profile.name);
+            updateProfileForecasts(profile);
             animateViewEntrance(labelsContainer);
         }
         function getProfileListElement() {
@@ -14320,7 +13970,6 @@ function createUndoIconButton(profileName) {
             const worldAthleticsLinkEditor = createWorldAthleticsLinkEditor({
                 profile: profile,
                 initialLink: profile.worldAthletics,
-                showProjection: false,
                 getSearchSeed: function() {
                     return inputField.value;
                 }
