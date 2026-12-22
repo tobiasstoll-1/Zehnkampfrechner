@@ -1,4 +1,4 @@
-const APP_VERSION = "v67";
+const APP_VERSION = "v71";
 const STATIC_CACHE = `zehnkampfrechner-static-${APP_VERSION}`;
 const RUNTIME_CACHE = `zehnkampfrechner-runtime-${APP_VERSION}`;
 const NAVIGATION_TIMEOUT_MS = 2000;
@@ -6,6 +6,10 @@ const NAVIGATION_TIMEOUT_MS = 2000;
 const CORE_ASSETS = [
   "./",
   "./index.html",
+  "./wissen.js",
+  "./wissen-data.js",
+  "./wissen.css",
+  "./wissen.svg",
   "./manifest.json",
   "./service-worker.js",
   "./vendor/chart.umd.min.js",

@@ -4752,6 +4752,7 @@
             .rank-controls > button[aria-pressed] { padding-inline: 1px; }
         }
     </style>
+    <link rel="stylesheet" href="wissen.css">
 </head>
 
 <body class="background-dark">
@@ -4786,7 +4787,7 @@
             <img src="imgs/new_profile.png" onclick="openProfileWindow()">
             <img src="imgs/comparison.png" onclick="openAthleteComparison()">
             <img src="imgs/table_icon.png" onclick="openRanking()">
-            <img src="imgs/thumbrules.png" onclick="openFaustregelnView()">
+            <button type="button" class="top-icon-button" onclick="openKnowledge()" aria-label="Wissen" title="Wissen"><img src="wissen.svg" alt=""></button>
             <span id="worldAthleticsSyncButton" class="top-icon-button" role="button" tabindex="0" onclick="syncAllWorldAthleticsProfiles({ force: true, announce: true })" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }" aria-label="Athletendaten aktualisieren" title="Athletendaten aktualisieren">
                 <img src="imgs/synchronize.png" alt="" draggable="false">
             </span>
@@ -4831,11 +4832,11 @@
                     <span class="home-action-title">Profil importieren</span>
                 </button>
 
-                <button class="home-action home-action-faustregeln" type="button" onclick="openFaustregelnView()">
+                <button class="home-action home-action-faustregeln" type="button" onclick="openKnowledge()">
                     <span class="home-action-icon">
-                        <img src="imgs/thumbrules.png" alt="Faustregeln">
+                        <img src="wissen.svg" alt="">
                     </span>
-                    <span class="home-action-title">Faustregeln</span>
+                    <span class="home-action-title">Wissen</span>
                 </button>
 
                 <button class="home-action home-action-em-preview" type="button" onclick="openEuropeanChampionshipPreview()">
@@ -5585,6 +5586,9 @@
         }
 
         async function syncAllWorldAthleticsProfiles(options = {}) {
+            if (options.force && options.announce && !options.athleteIds && currentViewKey === 'document:wissen') {
+                return knowledgeSync();
+            }
             const force = options.force === true;
             const announce = options.announce === true;
             const requestedAthleteIds = Array.isArray(options.athleteIds)
@@ -7308,7 +7312,7 @@ function createUndoIconButton(profileName) {
                 selectedCompetition.appendChild(competitionLabel);
                 editor.appendChild(selectedCompetition);
 
-                const disciplineLabels = ['100 m', 'Weitsprung', 'Kugelstoß', 'Hochsprung', '400 m', '110 m Hürden', 'Diskuswurf', 'Stabhochsprung', 'Speerwurf', '1500 m'];
+                const disciplineLabels = ['100m', 'Weitsprung', 'Kugelstoß', 'Hochsprung', '400m', '110mH', 'Diskuswurf', 'Stabhochsprung', 'Speerwurf', '1500m'];
                 const preview = document.createElement('div');
                 preview.className = 'profile-import-preview';
                 item.values.forEach(function(value, index) {
@@ -7976,6 +7980,7 @@ function createUndoIconButton(profileName) {
         }
 
         function getWorldAthleticsDecathlonComponents(results, decathlon) {
+            const alternatives = [];
             const selectedDate = new Date(decathlon && decathlon.date);
             const selectedTime = Number.isNaN(selectedDate.getTime()) ? null : selectedDate.getTime();
             const selectedByIndex = {};
@@ -8007,17 +8012,19 @@ function createUndoIconButton(profileName) {
                     return;
                 }
 
-                const previous = selectedByIndex[discipline.index];
-                if (previous && previous.dayDistance <= dayDistance) {
-                    return;
-                }
                 const parsedMark = parseWorldAthleticsMark(code, result.mark);
                 const disciplinePoints = Number(result.resultScore);
-                selectedByIndex[discipline.index] = {
+                const candidate = {
                     dayDistance: dayDistance,
                     value: parsedMark == null ? '' : formatWorldAthleticsMark(code, parsedMark),
                     points: Number.isFinite(disciplinePoints) ? disciplinePoints : null
                 };
+                const previous = selectedByIndex[discipline.index];
+                if (!previous || previous.dayDistance > dayDistance) {
+                    selectedByIndex[discipline.index] = candidate;
+                } else if (previous.dayDistance === dayDistance && candidate.value !== previous.value) {
+                    alternatives.push({ index: discipline.index, candidate });
+                }
             });
 
             const values = Array(10).fill('');
@@ -8026,6 +8033,23 @@ function createUndoIconButton(profileName) {
                 values[Number(index)] = selectedByIndex[index].value;
                 points[Number(index)] = selectedByIndex[index].points;
             });
+            // A re-run may be listed beside the original race. Verify against the official total.
+            if (alternatives.length && Number(decathlon.mark) > 0) {
+                const total = marks => marks.reduce((sum, mark, i) => {
+                    const type = getDisciplineType(i + 1);
+                    return sum + calculateDecathlonPoints(type, parsePerformanceValue(mark, type), ...getABCValues(i + 1));
+                }, 0);
+                for (const {index, candidate} of alternatives) {
+                    if (total(values) === Number(decathlon.mark)) break;
+                    if (candidate.dayDistance !== selectedByIndex[index].dayDistance) continue;
+                    const trial = values.slice();
+                    trial[index] = candidate.value;
+                    if (trial.every(Boolean) && total(trial) === Number(decathlon.mark)) {
+                        values[index] = candidate.value;
+                        points[index] = candidate.points;
+                    }
+                }
+            }
             return { values: values, points: points };
         }
 
@@ -8042,6 +8066,10 @@ function createUndoIconButton(profileName) {
 
         async function loadWorldAthleticsDecathlons(athleteId) {
             const results = await fetchWorldAthleticsJson(`/athletes/${athleteId}/results`);
+            return collectDecathlons(results);
+        }
+
+        function collectDecathlons(results) {
             if (!Array.isArray(results)) {
                 return [];
             }
@@ -8301,7 +8329,7 @@ function createUndoIconButton(profileName) {
             });
         }
 
-        function openProfileImportWindow() {
+        function openProfileImportWindow(preview = null) {
             var modalParts = createUnifiedModal(
                 'Profil importieren',
                 'min(94vw, 640px)'
@@ -8558,7 +8586,7 @@ function createUndoIconButton(profileName) {
                     ? 'Alle zehn Disziplinen sind bereit zum Import.'
                     : `${loadedValueCount} von 10 Disziplinen sind verfügbar; fehlende Werte bleiben leer.`;
 
-                const disciplineLabels = ['100 m', 'Weitsprung', 'Kugelstoß', 'Hochsprung', '400 m', '110 m Hürden', 'Diskuswurf', 'Stabhochsprung', 'Speerwurf', '1500 m'];
+                const disciplineLabels = ['100m', 'Weitsprung', 'Kugelstoß', 'Hochsprung', '400m', '110mH', 'Diskuswurf', 'Stabhochsprung', 'Speerwurf', '1500m'];
                 const preview = document.createElement('div');
                 preview.className = 'profile-import-preview';
                 values.forEach(function(value, index) {
@@ -8642,7 +8670,13 @@ function createUndoIconButton(profileName) {
                 importStageVersion++;
             }, { once: true });
             document.body.appendChild(modal);
-            renderAthleteSearch();
+            if (preview?.decathlon) {
+                selectedAthlete = preview.athlete;
+                athleteLinkPromise = Promise.resolve(preview.link);
+                showImportPreview(preview.athlete, preview.decathlon);
+            } else {
+                renderAthleteSearch();
+            }
         }
 
         // Function new_profile
@@ -10511,13 +10545,14 @@ function createUndoIconButton(profileName) {
             updateResponsiveAppTitles();
         }
 
-        function openFaustregelnView() {
+        function openKnowledge() {
+            destroyAnalysisCharts();
             saveCurrentViewScrollPosition();
             setContentViewActive(true);
             setRankingViewActive(false);
             document.getElementById('main').classList.add('is-content-view');
-            document.querySelector('.center').textContent = 'Faustregeln';
-            currentViewKey = 'document:faustregeln';
+            document.querySelector('.center').textContent = 'Wissen';
+            currentViewKey = 'document:wissen';
 
             const labelsContainer = document.querySelector('.labels-container');
             labelsContainer.style.display = 'block';
@@ -10532,32 +10567,9 @@ function createUndoIconButton(profileName) {
 
             closeNav();
             clearActiveSidebarEntries();
-            displayFaustregelnView();
+            showKnowledge(labelsContainer);
             animateViewEntrance(labelsContainer);
-            restoreViewScrollPosition(currentViewKey);
             updateResponsiveAppTitles();
-        }
-
-        function displayFaustregelnView() {
-            const labelsContainer = document.querySelector('.labels-container');
-            labelsContainer.innerHTML = '';
-            appendViewHeader(labelsContainer, 'Faustregeln');
-
-            const panel = document.createElement('section');
-            panel.className = 'document-view-panel';
-
-            const imageScroll = document.createElement('div');
-            imageScroll.className = 'document-view-image-scroll';
-
-            const image = document.createElement('img');
-            image.className = 'document-view-image';
-            image.src = 'imgs/Faustregeln.png';
-            image.alt = 'Faustregeln';
-            imageScroll.appendChild(image);
-
-            panel.appendChild(imageScroll);
-
-            labelsContainer.appendChild(panel);
         }
 
         function formatEuropeanChampionshipPoints(value) {
@@ -10685,11 +10697,11 @@ function createUndoIconButton(profileName) {
             const headings = [
                 ['Athlet', 'Athlet und Nation'], ['PB', 'Zehnkampf-PB mit Ort und Jahr'],
                 ['SB', 'Zehnkampf-SB 2026 mit Ort'], ['Wert', 'Art der Leistungsreihe'],
-                ['100 m', '100 Meter'], ['Weit', 'Weitsprung in Metern'],
+                ['100m', '100 Meter'], ['Weit', 'Weitsprung in Metern'],
                 ['Kugel', 'Kugelstoßen in Metern'], ['Hoch', 'Hochsprung in Metern'],
-                ['400 m', '400 Meter'], ['110 m H', '110 Meter Hürden'],
+                ['400m', '400 Meter'], ['110mH', '110 Meter Hürden'],
                 ['Diskus', 'Diskuswurf in Metern'], ['Stab', 'Stabhochsprung in Metern'],
-                ['Speer', 'Speerwurf in Metern'], ['1500 m', '1500 Meter'],
+                ['Speer', 'Speerwurf in Metern'], ['1500m', '1500 Meter'],
                 ['Punkte', 'Berechnete Gesamtpunktzahl der Leistungsreihe']
             ];
             const thead = document.createElement('thead');
@@ -14306,5 +14318,7 @@ function createUndoIconButton(profileName) {
         });
         }
     </script>
+    <script src="wissen-data.js"></script>
+    <script src="wissen.js"></script>
 </body>
 </html>
