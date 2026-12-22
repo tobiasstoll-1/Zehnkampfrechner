@@ -33,11 +33,20 @@
     const city = r => r.location?.city || r.location?.stadium || '';
     const info = (...parts) => parts.filter(Boolean).join(' · ');
     const keyOf = r => [r.athlete.id, r.competitionId, r.date.slice(0,10)].join(':');
+    const sameResult=(a,b)=>a.athlete.id===b.athlete.id && +a.mark===+b.mark && a.date.slice(0,10)===b.date.slice(0,10);
     const points = (mark, i) => {
         const type = getDisciplineType(i+1);
         return calculateDecathlonPoints(type, parsePerformanceValue(mark, type), ...getABCValues(i+1));
     };
     const people = new Map(knowledgeSeed.athletes.map(a => [a.id, a]));
+    const bests=new Map((knowledgeSeed.bests || []).map(([id,firstname,lastname,country,mark,date,city])=>{
+        const athlete={id,firstname,lastname,country};
+        people.set(id,athlete);
+        return [id,{athlete,mark:String(mark),date,location:{city},disciplineCode:'DEC',legal:true}];
+    }));
+    const marks=(knowledgeSeed.marks || []).map(([aid,competitionId,date,mark,city])=>({
+        athlete:people.get(aid),competitionId,date,mark:String(mark),location:{city},disciplineCode:'DEC',legal:true
+    }));
     const meets = knowledgeSeed.medals.map(([category,id,place,mark,aid,firstname,lastname,country,date,city]) => {
         const athlete = {id:+aid, firstname, lastname, country};
         if(!people.has(+aid)) people.set(+aid, athlete);
@@ -95,6 +104,9 @@
     }
     function athleteData(athlete, results) {
         const decathlons = collectDecathlons(results).map(r => ({...r, athlete}));
+        for(const r of seed) {
+            if(r.athlete.id===athlete.id && !r.competitionId && !decathlons.some(e=>sameResult(e,r))) decathlons.push(r);
+        }
         const link = createWorldAthleticsIdentity(athlete);
         if (!link) throw Error('Athlet nicht gefunden');
         const pb = athlete.personalbests || athlete.personalBests || [];
@@ -126,10 +138,15 @@
         }
         const events = pool().filter(r=>r.athlete.id===a.id);
         const link = getLinkedWorldAthleticsProfiles().find(p=>p.worldAthletics.athleteId===a.id)?.worldAthletics;
-        const results=new Map(championships().filter(r=>r.athlete.id===a.id).map(r=>[keyOf(r),r]));
-        for(const r of events) results.set(keyOf(r),r);
+        const results=new Map();
+        for(const r of [...marks,...championships(),...events]) {
+            if(r.athlete.id===a.id) results.set(r.date.slice(0,10),r);
+        }
         if (!results.size && !link) return null;
-        return {athlete:a,link:link || createWorldAthleticsIdentity(a),results:[...results.values()],decathlons:events,pb:[],sb:[]};
+        const identity=link || createWorldAthleticsIdentity(a);
+        const pb=bests.get(a.id);
+        if(pb && !link) identity.personalBests.DEC={value:pb.mark,year:+pb.date.slice(0,4)};
+        return {athlete:a,link:identity,results:[...results.values()],decathlons:events,pb:[],sb:[]};
     }
     function loadRecords() {
         return request('records', async () => {
@@ -588,7 +605,7 @@
         const filtered=rows.filter(r=>{
             if (state.code && r.disciplineCode!==state.code || state.year && !r.date?.startsWith(state.year)) return false;
             if (!showDec || !state.finish) return true;
-            const event=data.decathlons.find(e=>e.competitionId===r.competitionId && e.date===r.date && e.disciplineCode===r.disciplineCode);
+            const event=data.decathlons.find(e=>e.disciplineCode===r.disciplineCode && sameResult(e,{...r,athlete:data.athlete}));
             return Boolean(event && hasValidWorldAthleticsDecathlonComponents(event))===(state.finish==='complete');
         });
         if (!filtered.length) body.append(muted('Keine Leistungen für diese Auswahl.'));
@@ -598,7 +615,7 @@
             const group=info(date(r.date),r.competition,city(r));
             if(group!==prev) body.append(el('h3',group));
             prev=group;
-            const event=data.decathlons.find(e=>e.competitionId===r.competitionId && e.date===r.date && e.disciplineCode===r.disciplineCode);
+            const event=data.decathlons.find(e=>e.disciplineCode===r.disciplineCode && sameResult(e,{...r,athlete:data.athlete}));
             return line(disciplineName(r),info(r.race,r.place?'Platz '+r.place:null,r.location?.indoor?'Halle':null),
                 r.mark || '–',()=>event?go({event}):performance(r,data));
         });
@@ -677,15 +694,42 @@
     }
 
     function openResult(r) {
-        const match=pool().find(e=>keyOf(e)===keyOf(r) || (r.athlete.id===e.athlete.id &&
+        const match=pool().find(e=>sameResult(e,r) || (r.athlete.id===e.athlete.id &&
             String(e.mark)===String(r.mark) && Math.abs(Date.parse(e.date)-Date.parse(r.date))<3*day));
         if(r.historical) person(r.athlete);
         else if(match) go({event:match});
         else person(r.athlete,r);
     }
     function dataset() {
-        const rows=new Map(championships().filter(r=>r.place>0 && +r.mark>0).map(r=>[keyOf(r),r]));
-        for(const r of pool()) rows.set(keyOf(r),r);
+        // A valid final score needs neither a meet ID nor all ten component marks.
+        // PB, results and championship feeds may identify the same meet differently.
+        const rows=new Map();
+        const limits=new Map(bests);
+        const add=(r,athlete=r.athlete)=>{
+            if(!athlete?.id || !r.date || r.location?.indoor || r.legal===false ||
+                (!r.historical && r.disciplineCode!=='DEC') || !parseWorldAthleticsMark('DEC',r.mark)) return;
+            const date=r.date.slice(0,10);
+            const limit=limits.get(athlete.id);
+            if(!r.historical && limit && date<=(limit.asOf || knowledgeSeed.bestsDate) && +r.mark>+limit.mark) return;
+            const key=athlete.id+':'+date;
+            const previous=rows.get(key);
+            if(previous && +previous.mark===+r.mark) return;
+            rows.set(key,{...r,date,athlete,mark:String(r.mark)});
+        };
+        const profiles=[...cache.values()].filter(item=>item.data?.athlete && Array.isArray(item.data.results));
+        for(const {data,time} of profiles) {
+            const a=data.athlete;
+            const pb=a.personalbests?.find(r=>r.disciplineCode==='DEC' && r.legal!==false && +r.mark>0 && r.date);
+            const asOf=new Date(time).toISOString().slice(0,10);
+            if(pb && (!limits.has(a.id) || asOf>=knowledgeSeed.bestsDate)) limits.set(a.id,{...pb,athlete:a,asOf});
+        }
+        for(const r of championships()) if(r.place>0) add(r);
+        for(const r of marks) add(r);
+        for(const r of pool()) add(r);
+        for(const {data} of profiles) {
+            for(const r of data.results) if(r.disciplineCode==='DEC' && r.legal===true) add(r,data.athlete);
+        }
+        for(const pb of limits.values()) add(pb);
         return [...rows.values()].sort((a,b)=>b.mark-a.mark);
     }
     function showRecords(body,id) {
@@ -828,10 +872,13 @@
         body.append(switcher(['Zwischenstand','Medaillen'],page,page=>change({page})));
         if(page===1) return medals(body);
         const stage=state.stage || '5';
-        body.append(select('Zwischenstand',names.slice(0,9).map((name,i)=>
-            [String(i+1),'Nach '+(i+1)+'. Disziplin · '+name]),stage,stage=>change({stage})));
+        const options=names.slice(0,9).map((name,i)=>
+            [String(i+1),'Nach '+(i+1)+'. Disziplin · '+name+(i===4?' (Tag 1)':'')]);
+        options.push(['day2','Nur Tag 2']);
+        body.append(select('Zwischenstand',options,stage,stage=>change({stage})));
+        const [start,end]=stage==='day2' ? [5,10] : [0,Number(stage)];
         const results=pool().filter(r=>r.legal!==false).map(r=>({
-            r, score:getTotalPointsFromResults(r.componentValues.slice(0,+stage).map(points))
+            r, score:getTotalPointsFromResults(r.componentValues.map(points).slice(start,end))
         })).sort((a,b)=>b.score-a.score);
         paginate(body,results,({r,score},i)=>line((i+1)+'. '+fullName(r.athlete),
             info(city(r),r.date.slice(0,4),'Endstand '+r.mark+' P'),score+' P',()=>go({event:r})));

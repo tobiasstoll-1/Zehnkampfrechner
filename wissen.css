@@ -64,6 +64,7 @@ body.content-view-active:has(.is-document-layout > .wissen) #stickyTitleBackdrop
 .wk-tools { display: flex; gap: 6px; margin-block: 10px; align-items: stretch; }
 .wk-tools > * { flex: 1 1 0; }
 .wk-search-tools { display: flex; align-items: center; gap: 6px; margin-block: 10px; }
+.wissen .wk-search-tools :is(input,select) { height: 44px; margin-block: 0; padding-block: 0; }
 .wissen .wk-search-tools input { flex: 1; padding-inline: 8px; }
 .wissen .wk-search-tools select { width: auto; padding-inline: 6px; font-size: 14px; }
 .wissen .wk-reset {
