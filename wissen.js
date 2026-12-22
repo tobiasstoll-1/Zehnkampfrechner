@@ -592,22 +592,15 @@
         if (!byCode.has(state.code)) state.code='';
         const filters=el('div',null,'wk-tools');
         filters.append(select('Disziplin',[['','Alle Disziplinen'],...[...byCode].sort((a,b)=>a[1].localeCompare(b[1]))],state.code || '',
-            code=>change({code,finish:''})));
+            code=>change({code})));
         if (!state.meet) filters.append(yearSelect(rows,'Jahr'));
         body.append(filters);
-        const showDec=state.code?.startsWith('DEC');
-        if (showDec) body.append(select('Vollständigkeit',[['','Alle Ergebnisse'],['complete','Vollständig'],['partial','Unvollständig']],
-            state.finish || '',finish=>change({finish})));
         if (state.meet || state.year || state.code) {
             body.append(button(state.meet?'Alle Wettkämpfe anzeigen':'Filter zurücksetzen',
-                ()=>change({meet:null,year:'',code:'',finish:''})));
+                ()=>change({meet:null,year:'',code:''})));
         }
-        const filtered=rows.filter(r=>{
-            if (state.code && r.disciplineCode!==state.code || state.year && !r.date?.startsWith(state.year)) return false;
-            if (!showDec || !state.finish) return true;
-            const event=data.decathlons.find(e=>e.disciplineCode===r.disciplineCode && sameResult(e,{...r,athlete:data.athlete}));
-            return Boolean(event && hasValidWorldAthleticsDecathlonComponents(event))===(state.finish==='complete');
-        });
+        const filtered=rows.filter(r=>(!state.code || r.disciplineCode===state.code) &&
+            (!state.year || r.date?.startsWith(state.year)));
         if (!filtered.length) body.append(muted('Keine Leistungen für diese Auswahl.'));
         filtered.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
         let prev='';
